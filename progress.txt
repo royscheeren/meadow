@@ -99,4 +99,4 @@
 ### 4F: TanStack Query Hooks - DONE
 - src/common/queries/queries.ts: queryCurrentUser, queryUsers, queryClients
 
-### 4G: Route Guards - NEXT
+### 4G: Route Guards - DONE\n- src/common/guards/auth.guard.ts: requireAuth (ensureQueryData → redirect / on 401)\n- src/common/guards/admin.guard.ts: requireAdmin (ensureQueryData → redirect /dashboard if not god)\n\n### 4H: Routes (TanStack Router file-based) - NEXT
