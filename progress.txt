@@ -32,4 +32,11 @@
 - queries/queries.types.ts: DatabaseQueries interface
 - queries/queries.ts: assembled queries object
 
-### 3E: Infrastructure - NEXT
+### 3E: Infrastructure - DONE
+- src/common/logging/logger.ts: Pino logger with pino-pretty in dev
+- src/common/config/env.ts: Zod-validated env config (DATABASE_URL, SESSION_SECRET, GOD_ETHEREUM_ADDRESS, etc.)
+- src/common/constants/error.ts: Error string constants for auth/user/oidc/hydra
+- src/common/constants/http.ts: SUCCESS, INVALID_REQUEST, ERROR
+- src/common/utils/origin.ts: CORS origin validation using Effect Match
+
+### 3F: Hydra Client - NEXT
