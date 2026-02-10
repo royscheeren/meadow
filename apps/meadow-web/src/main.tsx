@@ -1,17 +1,15 @@
+import { QueryClientProvider } from '@tanstack/react-query'
+import { RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './styles.css'
 
-function App() {
-  return (
-    <div>
-      <h1>Meadow</h1>
-    </div>
-  )
-}
+import { router, queryClient } from './router.js'
+import './styles.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} context={{ queryClient }} />
+    </QueryClientProvider>
   </StrictMode>,
 )
