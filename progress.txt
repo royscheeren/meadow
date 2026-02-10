@@ -1,0 +1,12 @@
+## Phase 1: NX Monorepo Scaffolding - DONE
+- Root configs: package.json, nx.json, tsconfig.base.json, tsconfig.json
+- ESLint, Prettier, commitlint
+- App shells: meadow-api, meadow-web, shared-types stubs
+
+## Phase 2: Shared Types Library - DONE
+- libs/shared-types/src/user.ts: UserStatus, UserType, User
+- libs/shared-types/src/oidc-client.ts: OidcClient
+- libs/shared-types/src/auth.ts: SigninRequestStatus, SigninRequest, Session
+- libs/shared-types/src/index.ts: barrel exports
+
+## Phase 3: Backend App - NEXT
