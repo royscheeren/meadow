@@ -85,4 +85,11 @@
 ### 4C: Ethereum Wallet Integration - DONE
 - src/common/web3/ethereum.ts: connectWallet, signMessage (curried), disconnectWallet
 
-### 4D: Session Context - NEXT
+### 4D: Session Context - DONE
+- src/common/context/SessionContext.tsx: Session type, SessionProvider (cookie hydration on mount, connect SIWE flow, disconnect), useSession hook
+
+### 4E: API Client Functions - DONE (built with 4D)
+- src/common/http/http.ts: httpGet/Post/Patch/Delete (credentials:include, no tokens)
+- src/common/api/auth/index.ts: createSigninRequest, completeSignin, fetchCurrentUser, logout
+
+### 4F: TanStack Query Hooks - NEXT
