@@ -39,4 +39,8 @@
 - src/common/constants/http.ts: SUCCESS, INVALID_REQUEST, ERROR
 - src/common/utils/origin.ts: CORS origin validation using Effect Match
 
-### 3F: Hydra Client - NEXT
+### 3F: Hydra Client - DONE
+- src/common/hydra/client.ts: createHydraAdmin(adminUrl) -> OAuth2Api, HydraAdmin type
+- src/common/hydra/oidc.ts: acceptLogin, acceptConsent, createClient, getClient, updateClient, deleteClient
+
+### 3G: Middleware - NEXT
