@@ -52,4 +52,7 @@
 - middleware/admin.middleware.ts: god-only guard (user.type === 'god')
 - middleware/http.middleware.ts: pino request/response logging
 
-### 3H: Crypto Utilities - NEXT
+### 3H: Crypto Utilities - DONE
+- src/common/crypto/ethereum.ts: buildSiweMessage (EIP-4361), verifyEthereumSignature, generateNonce
+
+### 3I: Modules (Business Logic) - NEXT
