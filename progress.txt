@@ -17,4 +17,10 @@
 
 ### 3B: Entry Points - DONE (main.ts + app.ts stubs from Phase 1)
 
-### 3C: Database Layer - NEXT
+### 3C: Database Layer - DONE
+- src/common/database/database.ts: createDatabaseConnection (drizzle node-postgres)
+- src/common/database/schema.ts: users, sessions, signin_requests, oidc_clients, login_attempts tables + enums + relations
+- src/common/database/migrate.ts: migration runner
+- src/common/database/seed.ts: seeds god user from GOD_ETHEREUM_ADDRESS
+
+### 3D: Curried Query Functions - NEXT
