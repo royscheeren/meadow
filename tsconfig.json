@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.base.json",
+  "files": [],
+  "references": [
+    { "path": "apps/meadow-api" },
+    { "path": "apps/meadow-web" },
+    { "path": "libs/shared-types" }
+  ]
+}

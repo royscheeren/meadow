@@ -1,0 +1,35 @@
+{
+  "name": "@meadow/meadow-api",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:generate": "dotenv -e .env.development -- drizzle-kit generate",
+    "db:migrate": "dotenv -e .env.development -- tsx src/common/database/migrate.ts",
+    "db:seed": "dotenv -e .env.development -- tsx src/common/database/seed.ts"
+  },
+  "nx": {
+    "targets": {
+      "build": {
+        "executor": "@nx/esbuild:esbuild",
+        "outputs": ["{options.outputPath}"],
+        "options": {
+          "outputPath": "dist/apps/meadow-api",
+          "main": "apps/meadow-api/src/main.ts",
+          "tsConfig": "apps/meadow-api/tsconfig.app.json",
+          "platform": "node",
+          "format": ["esm"],
+          "bundle": true,
+          "thirdParty": false
+        }
+      },
+      "serve": {
+        "executor": "@nx/js:node",
+        "options": {
+          "buildTarget": "meadow-api:build",
+          "watch": true
+        }
+      }
+    }
+  }
+}
