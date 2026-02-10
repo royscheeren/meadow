@@ -61,4 +61,14 @@
 - client: createClient, getClientsByUserId, getClientById, updateClient, deleteClient (all via Hydra Admin API)
 - hydra: initiateLogin, completeLogin, handleConsent (Effect pipelines)
 
-### 3J: Routes - NEXT
+### 3J: Routes - DONE
+- routes/auth.routes.ts: POST /signin, POST /signin/:id/complete (sets cookie), GET /user, POST /logout
+- routes/user.routes.ts: GET /users/:id, PATCH /users/:id
+- routes/client.routes.ts: GET/POST /clients, GET/PATCH/DELETE /clients/:id
+- routes/admin.routes.ts: GET /admin/users, PATCH /admin/users/:id/status, DELETE /admin/users/:id
+- routes/hydra.routes.ts: POST /hydra/login, POST /hydra/login/complete, GET /hydra/consent (redirect)
+- app.ts: CORS + route mounting
+
+## Phase 3: Backend App - COMPLETE
+
+## Phase 4: Frontend App - NEXT
