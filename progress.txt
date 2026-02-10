@@ -71,4 +71,15 @@
 
 ## Phase 3: Backend App - COMPLETE
 
-## Phase 4: Frontend App - NEXT
+## Phase 4: Frontend App
+### 4A: Scaffolding - DONE
+- package.json: NX name
+- src/env.ts: VITE_API_URL wrapper
+
+### 4B: Core Infrastructure - DONE
+- src/router.ts: createRouter with QueryClient context
+- src/routeTree.gen.ts: placeholder (overwritten by TanStack Router plugin at dev/build)
+- src/routes/__root.tsx: root layout with Outlet
+- src/main.tsx: QueryClientProvider > RouterProvider stack
+
+### 4C: Ethereum Wallet Integration - NEXT
