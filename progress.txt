@@ -43,4 +43,13 @@
 - src/common/hydra/client.ts: createHydraAdmin(adminUrl) -> OAuth2Api, HydraAdmin type
 - src/common/hydra/oidc.ts: acceptLogin, acceptConsent, createClient, getClient, updateClient, deleteClient
 
-### 3G: Middleware - NEXT
+### 3G: Middleware - DONE
+- src/common/api/context.ts: Hono Env type (db, logger, userId, hydra)
+- middleware/database.middleware.ts: sets db + queries in context
+- middleware/logger.middleware.ts: sets pino logger in context
+- middleware/session.middleware.ts: reads meadow_session cookie, sets userId
+- middleware/hydra.middleware.ts: sets HydraAdmin in context
+- middleware/admin.middleware.ts: god-only guard (user.type === 'god')
+- middleware/http.middleware.ts: pino request/response logging
+
+### 3H: Crypto Utilities - NEXT
