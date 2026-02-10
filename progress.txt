@@ -92,4 +92,11 @@
 - src/common/http/http.ts: httpGet/Post/Patch/Delete (credentials:include, no tokens)
 - src/common/api/auth/index.ts: createSigninRequest, completeSignin, fetchCurrentUser, logout
 
-### 4F: TanStack Query Hooks - NEXT
+### 4E (remaining): API Client Functions - DONE
+- src/common/api/users/index.ts: fetchUsers, fetchUserById, updateUserStatus
+- src/common/api/clients/index.ts: fetchClients, fetchClientById, createClient, updateClient, deleteClient
+
+### 4F: TanStack Query Hooks - DONE
+- src/common/queries/queries.ts: queryCurrentUser, queryUsers, queryClients
+
+### 4G: Route Guards - NEXT
