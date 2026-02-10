@@ -23,4 +23,13 @@
 - src/common/database/migrate.ts: migration runner
 - src/common/database/seed.ts: seeds god user from GOD_ETHEREUM_ADDRESS
 
-### 3D: Curried Query Functions - NEXT
+### 3D: Curried Query Functions - DONE
+- queries/user.ts: getUserById, getUserByEthereumAddress, insertUser, updateUserById, getAllUsers
+- queries/session.ts: createSession, getSessionById, deleteSession, deleteSessionsByUserId, cleanExpiredSessions
+- queries/signin.ts: insertSigninRequest, getSigninRequestById, updateSigninRequest
+- queries/oidcClient.ts: insertOidcClient, getOidcClientsByUserId, getOidcClientByHydraId, deleteOidcClient
+- queries/loginAttempt.ts: insertLoginAttempt, getLoginAttemptByChallenge, updateLoginAttempt
+- queries/queries.types.ts: DatabaseQueries interface
+- queries/queries.ts: assembled queries object
+
+### 3E: Infrastructure - NEXT
