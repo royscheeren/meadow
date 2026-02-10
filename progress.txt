@@ -9,4 +9,12 @@
 - libs/shared-types/src/auth.ts: SigninRequestStatus, SigninRequest, Session
 - libs/shared-types/src/index.ts: barrel exports
 
-## Phase 3: Backend App - NEXT
+## Phase 3: Backend App
+### 3A: Scaffolding - DONE
+- apps/meadow-api/drizzle.config.ts: Drizzle config with schema + migrations path
+- apps/meadow-api/.env.example: Template with DATABASE_URL, SESSION_SECRET, GOD_ETHEREUM_ADDRESS, HYDRA_ADMIN_URL, HYDRA_PUBLIC_URL, EXTERNAL_URL
+- .env.development created locally (gitignored)
+
+### 3B: Entry Points - DONE (main.ts + app.ts stubs from Phase 1)
+
+### 3C: Database Layer - NEXT
