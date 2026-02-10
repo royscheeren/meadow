@@ -55,4 +55,10 @@
 ### 3H: Crypto Utilities - DONE
 - src/common/crypto/ethereum.ts: buildSiweMessage (EIP-4361), verifyEthereumSignature, generateNonce
 
-### 3I: Modules (Business Logic) - NEXT
+### 3I: Modules (Business Logic) - DONE
+- auth: insertSigninRequest (SIWE), completeSignin (Effect pipeline), destroySession
+- user: getUserById, getAllUsers, updateUserStatus, updateUserProfile
+- client: createClient, getClientsByUserId, getClientById, updateClient, deleteClient (all via Hydra Admin API)
+- hydra: initiateLogin, completeLogin, handleConsent (Effect pipelines)
+
+### 3J: Routes - NEXT
