@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { deleteClient, fetchClientById, updateClient } from '../../../../common/api/clients/index.js'
+import { deleteClient, fetchClientById } from '../../../../common/api/clients/index.js'
 
 export const Route = createFileRoute('/dashboard/_layout/clients/$id')({
   component: ClientDetailPage,

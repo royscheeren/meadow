@@ -7,7 +7,10 @@ import { SessionProvider } from './common/context/SessionContext.js'
 import { router, queryClient } from './router.js'
 import './styles.css'
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')
+if (!root) throw new Error('Root element not found')
+
+createRoot(root).render(
   <StrictMode>
     <SessionProvider>
       <QueryClientProvider client={queryClient}>

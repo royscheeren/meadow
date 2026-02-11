@@ -30,7 +30,8 @@ user.get('/:id', async c => {
 
 user.patch('/:id', zValidator('json', updateUserProfileSchema), async c => {
   const { db: dbCtx, logger } = c.var
-  const userId = c.get('userId')!
+  const userId = c.get('userId')
+  if (!userId) return c.json({ message: ERROR }, 401)
   const targetId = c.req.param('id')
 
   if (userId !== targetId) return c.json({ message: ERROR }, 403)

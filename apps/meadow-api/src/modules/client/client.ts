@@ -30,9 +30,12 @@ export const createClient =
       token_endpoint_auth_method: input.tokenEndpointAuthMethod,
     })
 
+    const clientId = hydraClient.client_id
+    if (!clientId) throw new Error('Expected client_id from Hydra')
+
     const ownership = await queries.insertOidcClient(db)({
       userId,
-      hydraClientId: hydraClient.client_id!,
+      hydraClientId: clientId,
       name: input.name,
     })
 

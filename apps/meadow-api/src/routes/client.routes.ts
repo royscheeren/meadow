@@ -33,14 +33,16 @@ client.use('*', sessionMiddleware)
 
 client.get('/', async c => {
   const { db: dbCtx, logger, hydra } = c.var
-  const userId = c.get('userId')!
+  const userId = c.get('userId')
+  if (!userId) return c.json({ message: ERROR }, 401)
   const data = await getClientsByUserId({ ...dbCtx, logger, hydra })(userId)
   return c.json({ message: SUCCESS, data })
 })
 
 client.post('/', zValidator('json', createClientSchema), async c => {
   const { db: dbCtx, logger, hydra } = c.var
-  const userId = c.get('userId')!
+  const userId = c.get('userId')
+  if (!userId) return c.json({ message: ERROR }, 401)
   const result = await createClient({ ...dbCtx, logger, hydra })(userId, c.req.valid('json'))
   if (!result) return c.json({ message: ERROR }, 403)
   return c.json({ message: SUCCESS, data: result }, 201)
@@ -48,7 +50,8 @@ client.post('/', zValidator('json', createClientSchema), async c => {
 
 client.get('/:id', async c => {
   const { db: dbCtx, logger, hydra } = c.var
-  const userId = c.get('userId')!
+  const userId = c.get('userId')
+  if (!userId) return c.json({ message: ERROR }, 401)
   const result = await getClientById({ ...dbCtx, logger, hydra })(userId, c.req.param('id'))
   if (!result) return c.json({ message: ERROR }, 404)
   return c.json({ message: SUCCESS, data: result })
@@ -56,7 +59,8 @@ client.get('/:id', async c => {
 
 client.patch('/:id', zValidator('json', updateClientSchema), async c => {
   const { db: dbCtx, logger, hydra } = c.var
-  const userId = c.get('userId')!
+  const userId = c.get('userId')
+  if (!userId) return c.json({ message: ERROR }, 401)
   const result = await updateClient({ ...dbCtx, logger, hydra })(userId, c.req.param('id'), c.req.valid('json'))
   if (!result) return c.json({ message: ERROR }, 404)
   return c.json({ message: SUCCESS, data: result })
@@ -64,7 +68,8 @@ client.patch('/:id', zValidator('json', updateClientSchema), async c => {
 
 client.delete('/:id', async c => {
   const { db: dbCtx, logger, hydra } = c.var
-  const userId = c.get('userId')!
+  const userId = c.get('userId')
+  if (!userId) return c.json({ message: ERROR }, 401)
   const result = await deleteClient({ ...dbCtx, logger, hydra })(userId, c.req.param('id'))
   if (!result) return c.json({ message: ERROR }, 404)
   return c.json({ message: SUCCESS })

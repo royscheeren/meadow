@@ -1,4 +1,4 @@
-import { pgEnum, pgTable, text, timestamp, uuid, jsonb, index, unique } from 'drizzle-orm/pg-core'
+import { pgEnum, pgTable, text, timestamp, uuid, jsonb, index } from 'drizzle-orm/pg-core'
 import { relations } from 'drizzle-orm'
 
 export const userStatusEnum = pgEnum('user_status', ['pending', 'approved', 'rejected'])
@@ -11,7 +11,6 @@ export const users = pgTable(
   {
     id: uuid().primaryKey().defaultRandom(),
     ethereumAddress: text('ethereum_address').notNull().unique(),
-    publicKey: text('public_key'),
     name: text('name').notNull().default(''),
     status: userStatusEnum().notNull().default('pending'),
     type: userTypeEnum().notNull().default('user'),
@@ -19,7 +18,6 @@ export const users = pgTable(
     createdAt: timestamp('created_at').defaultNow().notNull(),
     modifiedAt: timestamp('modified_at').defaultNow().notNull(),
   },
-  table => [index('users_ethereum_address_idx').on(table.ethereumAddress)],
 )
 
 export const sessions = pgTable(
@@ -65,7 +63,6 @@ export const oidcClients = pgTable(
   },
   table => [
     index('oidc_clients_user_id_idx').on(table.userId),
-    unique('oidc_clients_hydra_client_id_unique').on(table.hydraClientId),
   ],
 )
 
@@ -86,7 +83,6 @@ export const loginAttempts = pgTable(
   },
   table => [
     index('login_attempts_user_id_idx').on(table.userId),
-    unique('login_attempts_hydra_challenge_unique').on(table.hydraChallenge),
   ],
 )
 

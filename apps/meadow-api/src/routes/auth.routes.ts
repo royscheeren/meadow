@@ -58,7 +58,10 @@ auth.post('/signin/:id/complete', zValidator('json', completeSigninSchema), asyn
     return c.json({ message: ERROR, error: result.error }, 401)
   }
 
-  setCookie(c, 'meadow_session', result.session!.id, {
+  const session = result.session
+  if (!session) return c.json({ message: ERROR }, 500)
+
+  setCookie(c, 'meadow_session', session.id, {
     httpOnly: true,
     secure: env.NODE_ENV === 'production',
     sameSite: 'Lax',
@@ -71,7 +74,8 @@ auth.post('/signin/:id/complete', zValidator('json', completeSigninSchema), asyn
 
 auth.get('/user', sessionMiddleware, async c => {
   const { db: dbCtx } = c.var
-  const userId = c.get('userId')!
+  const userId = c.get('userId')
+  if (!userId) return c.json({ message: ERROR }, 401)
   const user = await dbCtx.queries.getUserById(dbCtx.db)(userId)
   if (!user) return c.json({ message: ERROR }, 404)
   return c.json({ message: SUCCESS, data: user })
@@ -79,7 +83,8 @@ auth.get('/user', sessionMiddleware, async c => {
 
 auth.post('/logout', sessionMiddleware, async c => {
   const { db: dbCtx, logger } = c.var
-  const userId = c.get('userId')!
+  const userId = c.get('userId')
+  if (!userId) return c.json({ message: ERROR }, 401)
   await dbCtx.queries.deleteSessionsByUserId(dbCtx.db)(userId)
   deleteCookie(c, 'meadow_session', { path: '/' })
   logger.info({ userId }, 'User logged out')

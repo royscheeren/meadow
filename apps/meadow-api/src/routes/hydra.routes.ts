@@ -85,7 +85,9 @@ hydra.get('/consent', zValidator('query', consentSchema), async c => {
     return c.json({ message: ERROR, error: result.error }, 400)
   }
 
-  return c.redirect(result.redirectTo!)
+  const redirectTo = result.redirectTo
+  if (!redirectTo) return c.json({ message: ERROR }, 500)
+  return c.redirect(redirectTo)
 })
 
 export { hydra as hydraRoutes }
