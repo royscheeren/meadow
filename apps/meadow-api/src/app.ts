@@ -5,7 +5,7 @@ import { prettyJSON } from 'hono/pretty-json'
 import { isAllowedOrigin } from './common/utils/origin.js'
 import { adminRoutes } from './routes/admin.routes.js'
 import { authRoutes } from './routes/auth.routes.js'
-import { clientRoutes } from './routes/client.routes.js'
+import { applicationRoutes } from './routes/application.routes.js'
 import { hydraRoutes } from './routes/hydra.routes.js'
 import { userRoutes } from './routes/user.routes.js'
 
@@ -27,7 +27,7 @@ app.get('/', c => c.json({ status: 'ok', service: 'meadow-api' }))
 
 app.route('/auth', authRoutes)
 app.route('/users', userRoutes)
-app.route('/clients', clientRoutes)
+app.route('/applications', applicationRoutes)
 app.route('/admin', adminRoutes)
 app.route('/hydra', hydraRoutes)
 

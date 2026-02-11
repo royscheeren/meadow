@@ -12,67 +12,67 @@ import { queries } from '../common/database/queries/queries.js'
 import { env } from '../common/config/env.js'
 import { ERROR, SUCCESS } from '../common/constants/http.js'
 import {
-  createClient,
-  deleteClient,
-  getClientById,
-  getClientsByUserId,
-  updateClient,
-  createClientSchema,
-  updateClientSchema,
-} from '../modules/client/index.js'
+  createApplication,
+  deleteApplication,
+  getApplicationById,
+  getApplicationsByUserId,
+  updateApplication,
+  createApplicationSchema,
+  updateApplicationSchema,
+} from '../modules/application/index.js'
 
 const db = createDatabaseConnection(env.DATABASE_URL)
 
-const client = new Hono<Env>()
+const application = new Hono<Env>()
 
-client.use('*', pinoHttpMiddleware())
-client.use('*', loggerContextMiddleware)
-client.use('*', databaseMiddleware(db, queries))
-client.use('*', hydraMiddleware)
-client.use('*', sessionMiddleware)
+application.use('*', pinoHttpMiddleware())
+application.use('*', loggerContextMiddleware)
+application.use('*', databaseMiddleware(db, queries))
+application.use('*', hydraMiddleware)
+application.use('*', sessionMiddleware)
 
-client.get('/', async c => {
+application.get('/', async c => {
   const { db: dbCtx, logger, hydra } = c.var
   const userId = c.get('userId')
   if (!userId) return c.json({ message: ERROR }, 401)
-  const data = await getClientsByUserId({ ...dbCtx, logger, hydra })(userId)
+  const data = await getApplicationsByUserId({ ...dbCtx, logger, hydra })(userId)
   return c.json({ message: SUCCESS, data })
 })
 
-client.post('/', zValidator('json', createClientSchema), async c => {
+application.post('/', zValidator('json', createApplicationSchema), async c => {
   const { db: dbCtx, logger, hydra } = c.var
   const userId = c.get('userId')
   if (!userId) return c.json({ message: ERROR }, 401)
-  const result = await createClient({ ...dbCtx, logger, hydra })(userId, c.req.valid('json'))
+  const result = await createApplication({ ...dbCtx, logger, hydra })(userId, c.req.valid('json'))
   if (!result) return c.json({ message: ERROR }, 403)
   return c.json({ message: SUCCESS, data: result }, 201)
 })
 
-client.get('/:id', async c => {
+application.get('/:id', async c => {
   const { db: dbCtx, logger, hydra } = c.var
   const userId = c.get('userId')
   if (!userId) return c.json({ message: ERROR }, 401)
-  const result = await getClientById({ ...dbCtx, logger, hydra })(userId, c.req.param('id'))
+  const result = await getApplicationById({ ...dbCtx, logger, hydra })(userId, c.req.param('id'))
   if (!result) return c.json({ message: ERROR }, 404)
   return c.json({ message: SUCCESS, data: result })
 })
 
-client.patch('/:id', zValidator('json', updateClientSchema), async c => {
+application.patch('/:id', zValidator('json', updateApplicationSchema), async c => {
   const { db: dbCtx, logger, hydra } = c.var
   const userId = c.get('userId')
   if (!userId) return c.json({ message: ERROR }, 401)
-  const result = await updateClient({ ...dbCtx, logger, hydra })(userId, c.req.param('id'), c.req.valid('json'))
+  const result = await updateApplication({ ...dbCtx, logger, hydra })(userId, c.req.param('id'), c.req.valid('json'))
   if (!result) return c.json({ message: ERROR }, 404)
   return c.json({ message: SUCCESS, data: result })
 })
 
-client.delete('/:id', async c => {
+application.delete('/:id', async c => {
   const { db: dbCtx, logger, hydra } = c.var
   const userId = c.get('userId')
   if (!userId) return c.json({ message: ERROR }, 401)
-  const result = await deleteClient({ ...dbCtx, logger, hydra })(userId, c.req.param('id'))
+  const result = await deleteApplication({ ...dbCtx, logger, hydra })(userId, c.req.param('id'))
   if (!result) return c.json({ message: ERROR }, 404)
   return c.json({ message: SUCCESS })
 })
 
-export { client as clientRoutes }
+export { application as applicationRoutes }

@@ -1,5 +1,5 @@
 import { fetchCurrentUser } from '../api/auth/index.js'
-import { fetchClients } from '../api/clients/index.js'
+import { fetchApplications } from '../api/applications/index.js'
 import { fetchUsers } from '../api/users/index.js'
 
 export const queryCurrentUser = () => ({
@@ -13,7 +13,7 @@ export const queryUsers = () => ({
   queryFn: fetchUsers,
 })
 
-export const queryClients = () => ({
-  queryKey: ['clients'] as const,
-  queryFn: fetchClients,
+export const queryApplications = () => ({
+  queryKey: ['applications'] as const,
+  queryFn: fetchApplications,
 })

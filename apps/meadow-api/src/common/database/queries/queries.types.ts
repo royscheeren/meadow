@@ -9,16 +9,17 @@ import {
 import { getSigninRequestById, insertSigninRequest, updateSigninRequest } from './signin.js'
 import { getLoginAttemptByChallenge, insertLoginAttempt, updateLoginAttempt } from './loginAttempt.js'
 import {
-  deleteOidcClient,
-  getOidcClientByHydraId,
-  getOidcClientsByUserId,
-  insertOidcClient,
-} from './oidcClient.js'
-import { getAllUsers, getUserByEthereumAddress, getUserById, insertUser, updateUserById } from './user.js'
+  deleteApplication,
+  getApplicationByHydraId,
+  getApplicationsByUserId,
+  insertApplication,
+} from './application.js'
+import { getAllUsers, getUserById, getUserByScopedIdentifier, insertUser, updateUserById } from './user.js'
+import { getGlobalIdentifiersByUserId, insertGlobalIdentifier } from './globalIdentifier.js'
 
 export type DatabaseQueries = {
   getUserById: (db: DatabaseConnection) => ReturnType<typeof getUserById>
-  getUserByEthereumAddress: (db: DatabaseConnection) => ReturnType<typeof getUserByEthereumAddress>
+  getUserByScopedIdentifier: (db: DatabaseConnection) => ReturnType<typeof getUserByScopedIdentifier>
   insertUser: (db: DatabaseConnection) => ReturnType<typeof insertUser>
   updateUserById: (db: DatabaseConnection) => ReturnType<typeof updateUserById>
   getAllUsers: (db: DatabaseConnection) => ReturnType<typeof getAllUsers>
@@ -30,11 +31,13 @@ export type DatabaseQueries = {
   insertSigninRequest: (db: DatabaseConnection) => ReturnType<typeof insertSigninRequest>
   getSigninRequestById: (db: DatabaseConnection) => ReturnType<typeof getSigninRequestById>
   updateSigninRequest: (db: DatabaseConnection) => ReturnType<typeof updateSigninRequest>
-  insertOidcClient: (db: DatabaseConnection) => ReturnType<typeof insertOidcClient>
-  getOidcClientsByUserId: (db: DatabaseConnection) => ReturnType<typeof getOidcClientsByUserId>
-  getOidcClientByHydraId: (db: DatabaseConnection) => ReturnType<typeof getOidcClientByHydraId>
-  deleteOidcClient: (db: DatabaseConnection) => ReturnType<typeof deleteOidcClient>
+  insertApplication: (db: DatabaseConnection) => ReturnType<typeof insertApplication>
+  getApplicationsByUserId: (db: DatabaseConnection) => ReturnType<typeof getApplicationsByUserId>
+  getApplicationByHydraId: (db: DatabaseConnection) => ReturnType<typeof getApplicationByHydraId>
+  deleteApplication: (db: DatabaseConnection) => ReturnType<typeof deleteApplication>
   insertLoginAttempt: (db: DatabaseConnection) => ReturnType<typeof insertLoginAttempt>
   getLoginAttemptByChallenge: (db: DatabaseConnection) => ReturnType<typeof getLoginAttemptByChallenge>
   updateLoginAttempt: (db: DatabaseConnection) => ReturnType<typeof updateLoginAttempt>
+  insertGlobalIdentifier: (db: DatabaseConnection) => ReturnType<typeof insertGlobalIdentifier>
+  getGlobalIdentifiersByUserId: (db: DatabaseConnection) => ReturnType<typeof getGlobalIdentifiersByUserId>
 }

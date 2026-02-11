@@ -1,4 +1,4 @@
-export type OidcClient = {
+export type Application = {
   id: string
   userId: string
   hydraClientId: string

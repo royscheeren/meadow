@@ -1,4 +1,4 @@
-import { pgEnum, pgTable, text, timestamp, uuid, jsonb, index } from 'drizzle-orm/pg-core'
+import { pgEnum, pgTable, text, timestamp, uuid, jsonb, index, varchar, unique } from 'drizzle-orm/pg-core'
 import { relations } from 'drizzle-orm'
 
 export const userStatusEnum = pgEnum('user_status', ['pending', 'approved', 'rejected'])
@@ -10,7 +10,6 @@ export const users = pgTable(
   'users',
   {
     id: uuid().primaryKey().defaultRandom(),
-    ethereumAddress: text('ethereum_address').notNull().unique(),
     name: text('name').notNull().default(''),
     status: userStatusEnum().notNull().default('pending'),
     type: userTypeEnum().notNull().default('user'),
@@ -18,6 +17,27 @@ export const users = pgTable(
     createdAt: timestamp('created_at').defaultNow().notNull(),
     modifiedAt: timestamp('modified_at').defaultNow().notNull(),
   },
+)
+
+export const globalIdentifiers = pgTable(
+  'global_identifiers',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    method: varchar('method', { length: 255 }).notNull(),
+    namespace: varchar('namespace', { length: 255 }),
+    chainId: varchar('chain_id', { length: 255 }),
+    fqdn: text('fqdn'),
+    scopedIdentifier: text('scoped_identifier').notNull(),
+    metadata: jsonb('metadata'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    modifiedAt: timestamp('modified_at').defaultNow().notNull(),
+  },
+  table => [
+    unique('global_identifiers_composite_unique').on(table.method, table.namespace, table.chainId, table.scopedIdentifier),
+    index('global_identifiers_user_id_idx').on(table.userId),
+    index('global_identifiers_scoped_identifier_idx').on(table.scopedIdentifier),
+  ],
 )
 
 export const sessions = pgTable(
@@ -49,8 +69,8 @@ export const signinRequests = pgTable(
   table => [index('signin_requests_ethereum_address_idx').on(table.ethereumAddress)],
 )
 
-export const oidcClients = pgTable(
-  'oidc_clients',
+export const applications = pgTable(
+  'applications',
   {
     id: uuid().primaryKey().defaultRandom(),
     userId: uuid('user_id')
@@ -62,7 +82,7 @@ export const oidcClients = pgTable(
     modifiedAt: timestamp('modified_at').defaultNow().notNull(),
   },
   table => [
-    index('oidc_clients_user_id_idx').on(table.userId),
+    index('applications_user_id_idx').on(table.userId),
   ],
 )
 
@@ -88,18 +108,23 @@ export const loginAttempts = pgTable(
 
 export const usersRelations = relations(users, ({ many }) => ({
   sessions: many(sessions),
-  oidcClients: many(oidcClients),
+  applications: many(applications),
   loginAttempts: many(loginAttempts),
+  globalIdentifiers: many(globalIdentifiers),
 }))
 
 export const sessionsRelations = relations(sessions, ({ one }) => ({
   user: one(users, { fields: [sessions.userId], references: [users.id] }),
 }))
 
-export const oidcClientsRelations = relations(oidcClients, ({ one }) => ({
-  user: one(users, { fields: [oidcClients.userId], references: [users.id] }),
+export const applicationsRelations = relations(applications, ({ one }) => ({
+  user: one(users, { fields: [applications.userId], references: [users.id] }),
 }))
 
 export const loginAttemptsRelations = relations(loginAttempts, ({ one }) => ({
   user: one(users, { fields: [loginAttempts.userId], references: [users.id] }),
+}))
+
+export const globalIdentifiersRelations = relations(globalIdentifiers, ({ one }) => ({
+  user: one(users, { fields: [globalIdentifiers.userId], references: [users.id] }),
 }))

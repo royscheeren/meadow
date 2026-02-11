@@ -3,7 +3,7 @@ import { DatabaseQueries } from '../../common/database/queries/queries.types.js'
 import { HydraAdmin } from '../../common/hydra/client.js'
 import * as oidc from '../../common/hydra/oidc.js'
 import { PinoLogger } from '../../common/logging/logger.js'
-import type { CreateClientInput, UpdateClientInput } from './client.validation.js'
+import type { CreateApplicationInput, UpdateApplicationInput } from './application.validation.js'
 
 type ServiceContext = {
   db: DatabaseConnection
@@ -12,12 +12,12 @@ type ServiceContext = {
   hydra: HydraAdmin
 }
 
-export const createClient =
+export const createApplication =
   ({ db, queries, logger, hydra }: ServiceContext) =>
-  async (userId: string, input: CreateClientInput) => {
+  async (userId: string, input: CreateApplicationInput) => {
     const user = await queries.getUserById(db)(userId)
     if (!user || user.status !== 'approved') {
-      logger.warn({ userId }, 'User not approved for client creation')
+      logger.warn({ userId }, 'User not approved for application creation')
       return null
     }
 
@@ -33,7 +33,7 @@ export const createClient =
     const clientId = hydraClient.client_id
     if (!clientId) throw new Error('Expected client_id from Hydra')
 
-    const ownership = await queries.insertOidcClient(db)({
+    const ownership = await queries.insertApplication(db)({
       userId,
       hydraClientId: clientId,
       name: input.name,
@@ -42,32 +42,32 @@ export const createClient =
     return { ...ownership, hydraClient }
   }
 
-export const getClientsByUserId =
+export const getApplicationsByUserId =
   ({ db, queries, hydra }: ServiceContext) =>
   async (userId: string) => {
-    const ownerships = await queries.getOidcClientsByUserId(db)(userId)
-    const clients = await Promise.all(
+    const ownerships = await queries.getApplicationsByUserId(db)(userId)
+    const apps = await Promise.all(
       ownerships.map(async o => {
         const { data } = await oidc.getClient(hydra)(o.hydraClientId)
         return { ...o, hydraClient: data }
       }),
     )
-    return clients
+    return apps
   }
 
-export const getClientById =
+export const getApplicationById =
   ({ db, queries, hydra }: ServiceContext) =>
   async (userId: string, hydraClientId: string) => {
-    const ownership = await queries.getOidcClientByHydraId(db)(hydraClientId)
+    const ownership = await queries.getApplicationByHydraId(db)(hydraClientId)
     if (!ownership || ownership.userId !== userId) return null
     const { data } = await oidc.getClient(hydra)(hydraClientId)
     return { ...ownership, hydraClient: data }
   }
 
-export const updateClient =
+export const updateApplication =
   ({ db, queries, hydra }: ServiceContext) =>
-  async (userId: string, hydraClientId: string, input: UpdateClientInput) => {
-    const ownership = await queries.getOidcClientByHydraId(db)(hydraClientId)
+  async (userId: string, hydraClientId: string, input: UpdateApplicationInput) => {
+    const ownership = await queries.getApplicationByHydraId(db)(hydraClientId)
     if (!ownership || ownership.userId !== userId) return null
 
     const patch: Record<string, unknown> = {}
@@ -82,13 +82,13 @@ export const updateClient =
     return { ...ownership, hydraClient }
   }
 
-export const deleteClient =
+export const deleteApplication =
   ({ db, queries, hydra }: ServiceContext) =>
   async (userId: string, hydraClientId: string) => {
-    const ownership = await queries.getOidcClientByHydraId(db)(hydraClientId)
+    const ownership = await queries.getApplicationByHydraId(db)(hydraClientId)
     if (!ownership || ownership.userId !== userId) return null
 
     await oidc.deleteClient(hydra)(hydraClientId)
-    await queries.deleteOidcClient(db)(hydraClientId)
+    await queries.deleteApplication(db)(hydraClientId)
     return true
   }
