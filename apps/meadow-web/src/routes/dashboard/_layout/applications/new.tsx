@@ -106,7 +106,7 @@ function NewApplicationPage() {
       <form onSubmit={onSubmit} className="space-y-5 bg-card rounded-lg border border-border p-6">
         {/* Name */}
         <FieldGroup label="Name" required error={errors.name?.message || (errors.name ? 'Required' : undefined)}>
-          <Input {...register('name', { required: true })} placeholder="My App" />
+          <Input {...register('name', { required: true })} placeholder="My App" autoComplete="off" />
         </FieldGroup>
 
         {/* Redirect URIs */}
