@@ -1,12 +1,12 @@
 import { ReactNode, createContext, useCallback, useContext, useEffect, useState } from 'react'
 
-import { createSigninRequest, completeSignin, fetchCurrentUser, logout } from '../api/auth/index.js'
+import { createSigninRequest, completeSignin, fetchCurrentTenant, logout } from '../api/auth/index.js'
 import { connectWallet, disconnectWallet, signMessage } from '../web3/ethereum.js'
 
 export type Session = {
   id: string
   address: string
-  role: 'god' | 'user'
+  role: 'admin' | 'tenant'
   name: string
   status: string
 }
@@ -26,15 +26,16 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
 
   // Hydrate session from existing cookie on mount
   useEffect(() => {
-    fetchCurrentUser()
-      .then(user => {
-        if (user) {
+    fetchCurrentTenant()
+      .then(tenant => {
+        if (tenant) {
+          const ethIdentifier = tenant.globalIdentifiers?.find((gi: { method: string }) => gi.method === 'ethereum')
           setSession({
-            id: user.id,
-            address: user.ethereumAddress,
-            role: user.type,
-            name: user.name,
-            status: user.status,
+            id: tenant.id,
+            address: ethIdentifier?.scopedIdentifier ?? '',
+            role: tenant.type,
+            name: tenant.name,
+            status: tenant.status,
           })
         }
       })
@@ -54,15 +55,16 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
 
     await completeSignin(request.id, address, signature)
 
-    const user = await fetchCurrentUser()
-    if (!user) throw new Error('Failed to fetch user after signin')
+    const tenant = await fetchCurrentTenant()
+    if (!tenant) throw new Error('Failed to fetch tenant after signin')
 
+    const ethIdentifier = tenant.globalIdentifiers?.find((gi: { method: string }) => gi.method === 'ethereum')
     setSession({
-      id: user.id,
-      address: user.ethereumAddress,
-      role: user.type,
-      name: user.name,
-      status: user.status,
+      id: tenant.id,
+      address: ethIdentifier?.scopedIdentifier ?? '',
+      role: tenant.type,
+      name: tenant.name,
+      status: tenant.status,
     })
   }, [])
 
