@@ -15,8 +15,8 @@ export const getSessionById = (db: DatabaseConnection) => async (id: string) =>
 export const deleteSession = (db: DatabaseConnection) => async (id: string) =>
   db.delete(sessions).where(eq(sessions.id, id)).returning()
 
-export const deleteSessionsByUserId = (db: DatabaseConnection) => async (userId: string) =>
-  db.delete(sessions).where(eq(sessions.userId, userId)).returning()
+export const deleteSessionsByTenantId = (db: DatabaseConnection) => async (tenantId: string) =>
+  db.delete(sessions).where(eq(sessions.tenantId, tenantId)).returning()
 
 export const cleanExpiredSessions = (db: DatabaseConnection) => async () =>
   db.delete(sessions).where(lt(sessions.expiresAt, new Date())).returning()

@@ -16,7 +16,7 @@ type ServiceContext = {
   hydra: HydraAdmin
 }
 
-const LOGIN_ATTEMPT_TTL_MS = 10 * 60 * 1000 // 10 minutes
+const LOGIN_ATTEMPT_TTL_MS = 10 * 60 * 1000
 
 export const initiateLogin =
   (ctx: ServiceContext) =>
@@ -26,19 +26,29 @@ export const initiateLogin =
         try: () => ctx.hydra.getOAuth2LoginRequest({ loginChallenge: login_challenge }),
         catch: () => new HydraError({ message: 'Failed to fetch login request from Hydra' }),
       }),
-      Effect.flatMap(({ data }) =>
-        Effect.tryPromise({
-          try: () =>
-            ctx.queries.insertLoginAttempt(ctx.db)({
-              hydraChallenge: login_challenge,
-              hydraClientId: data.client?.client_id ?? '',
-              ipAddress: ip,
-              userAgent,
-              expiresAt: new Date(Date.now() + LOGIN_ATTEMPT_TTL_MS),
+      Effect.flatMap(({ data }) => {
+        const hydraClientId = data.client?.client_id ?? ''
+        return pipe(
+          Effect.tryPromise({
+            try: () => ctx.queries.getEnvironmentByHydraClientId(ctx.db)(hydraClientId),
+            catch: () => new HydraError({ message: 'Failed to fetch environment' }),
+          }),
+          Effect.flatMap(env =>
+            Effect.tryPromise({
+              try: () =>
+                ctx.queries.insertLoginAttempt(ctx.db)({
+                  hydraChallenge: login_challenge,
+                  hydraClientId,
+                  environmentId: env?.id ?? null,
+                  ipAddress: ip,
+                  userAgent,
+                  expiresAt: new Date(Date.now() + LOGIN_ATTEMPT_TTL_MS),
+                }),
+              catch: () => new HydraError({ message: 'Failed to create login attempt' }),
             }),
-          catch: () => new HydraError({ message: 'Failed to create login attempt' }),
-        }),
-      ),
+          ),
+        )
+      }),
     )
 
 export const completeLogin =
@@ -59,17 +69,42 @@ export const completeLogin =
       ),
       Effect.flatMap(attempt =>
         Effect.tryPromise({
-          try: () => ctx.queries.getUserByEthereumAddress(ctx.db)(ethereumAddress),
-          catch: () => new HydraError({ message: 'Failed to fetch user' }),
+          try: () => ctx.queries.getEnvironmentByHydraClientId(ctx.db)(attempt.hydraClientId),
+          catch: () => new HydraError({ message: 'Failed to fetch environment' }),
         }).pipe(
-          Effect.flatMap(user =>
-            user ? Effect.succeed({ attempt, user }) : Effect.fail(new HydraError({ message: 'User not found' })),
+          Effect.flatMap(env =>
+            env
+              ? Effect.succeed({ attempt, tenantId: env.tenantId, environmentId: env.id })
+              : Effect.fail(new HydraError({ message: 'Environment not found for this login' })),
           ),
         ),
       ),
-      Effect.flatMap(({ attempt, user }) =>
+      Effect.flatMap(({ attempt, tenantId, environmentId }) =>
         Effect.tryPromise({
-          try: () => oidc.acceptLogin(ctx.hydra)(login_challenge, user.id),
+          try: () =>
+            ctx.queries.getOrCreateEnvironmentUser(ctx.db)(tenantId, environmentId, {
+              method: 'did:pkh',
+              namespace: 'eip155',
+              chainId: '1',
+              scopedIdentifier: ethereumAddress.toLowerCase(),
+            }),
+          catch: () => new HydraError({ message: 'Failed to get or create end user' }),
+        }).pipe(
+          Effect.flatMap(endUser =>
+            endUser
+              ? Effect.succeed({ attempt, endUser })
+              : Effect.fail(new HydraError({ message: 'Failed to resolve end user' })),
+          ),
+        ),
+      ),
+      Effect.flatMap(({ attempt, endUser }) =>
+        endUser.status === 'blocked'
+          ? Effect.fail(new HydraError({ message: 'User is blocked' }))
+          : Effect.succeed({ attempt, endUser }),
+      ),
+      Effect.flatMap(({ attempt, endUser }) =>
+        Effect.tryPromise({
+          try: () => oidc.acceptLogin(ctx.hydra)(login_challenge, endUser.id),
           catch: () => new HydraError({ message: 'Failed to accept login in Hydra' }),
         }).pipe(
           Effect.flatMap(({ data }) =>
@@ -77,7 +112,7 @@ export const completeLogin =
               try: () =>
                 ctx.queries
                   .updateLoginAttempt(ctx.db)(attempt.id, {
-                    userId: user.id,
+                    userId: endUser.id,
                     status: 'success',
                     redirectUrl: data.redirect_to,
                     completedAt: new Date(),

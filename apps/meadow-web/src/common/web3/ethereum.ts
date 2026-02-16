@@ -1,4 +1,4 @@
-import { BrowserProvider, JsonRpcSigner } from 'ethers'
+import { BrowserProvider, Eip1193Provider, JsonRpcSigner } from 'ethers'
 
 declare global {
   interface Window {
@@ -9,7 +9,7 @@ declare global {
 export const connectWallet = async (): Promise<{ provider: BrowserProvider; signer: JsonRpcSigner; address: string }> => {
   if (!window.ethereum) throw new Error('No Ethereum wallet detected. Please install MetaMask.')
 
-  const provider = new BrowserProvider(window.ethereum)
+  const provider = new BrowserProvider(window.ethereum as unknown as Eip1193Provider)
   await provider.send('eth_requestAccounts', [])
   const signer = await provider.getSigner()
   const address = await signer.getAddress()

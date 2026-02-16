@@ -4,9 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "db:generate": "dotenv -e .env.development -- drizzle-kit generate",
-    "db:migrate": "dotenv -e .env.development -- tsx src/common/database/migrate.ts",
-    "db:seed": "dotenv -e .env.development -- tsx src/common/database/seed.ts"
+    "db:generate": "dotenv -e .env.development -- env ENV=development drizzle-kit generate",
+    "db:migrate": "dotenv -e .env.development -- env ENV=development tsx src/common/database/migrate.ts",
+    "db:seed": "dotenv -e .env.development -- env ENV=development tsx src/common/database/seed.ts",
+    "db:generate:staging": "dotenv -e .env.staging -- env ENV=staging drizzle-kit generate",
+    "db:migrate:staging": "dotenv -e .env.staging -- env ENV=staging tsx src/common/database/migrate.ts",
+    "db:seed:staging": "dotenv -e .env.staging -- env ENV=staging tsx src/common/database/seed.ts",
+    "db:generate:production": "dotenv -e .env.production -- env ENV=production drizzle-kit generate",
+    "db:migrate:production": "dotenv -e .env.production -- env ENV=production tsx src/common/database/migrate.ts",
+    "db:seed:production": "dotenv -e .env.production -- env ENV=production tsx src/common/database/seed.ts"
   },
   "nx": {
     "targets": {
@@ -26,7 +32,7 @@
       "serve": {
         "executor": "@nx/js:node",
         "options": {
-          "buildTarget": "meadow-api:build",
+          "buildTarget": "@meadow/meadow-api:build",
           "watch": true
         }
       }

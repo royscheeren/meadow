@@ -14,9 +14,10 @@ import { Route as DashboardLayoutRouteImport } from './routes/dashboard/_layout'
 import { Route as AdminLayoutRouteImport } from './routes/admin/_layout'
 import { Route as DashboardLayoutIndexRouteImport } from './routes/dashboard/_layout/index'
 import { Route as AdminLayoutIndexRouteImport } from './routes/admin/_layout/index'
+import { Route as DashboardLayoutUsersIndexRouteImport } from './routes/dashboard/_layout/users/index'
 import { Route as DashboardLayoutApplicationsIndexRouteImport } from './routes/dashboard/_layout/applications/index'
 import { Route as DashboardLayoutAccountIndexRouteImport } from './routes/dashboard/_layout/account/index'
-import { Route as AdminLayoutUsersIndexRouteImport } from './routes/admin/_layout/users/index'
+import { Route as AdminLayoutTenantsIndexRouteImport } from './routes/admin/_layout/tenants/index'
 import { Route as DashboardLayoutApplicationsNewRouteImport } from './routes/dashboard/_layout/applications/new'
 import { Route as DashboardLayoutApplicationsIdRouteImport } from './routes/dashboard/_layout/applications/$id'
 
@@ -45,6 +46,12 @@ const AdminLayoutIndexRoute = AdminLayoutIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminLayoutRoute,
 } as any)
+const DashboardLayoutUsersIndexRoute =
+  DashboardLayoutUsersIndexRouteImport.update({
+    id: '/users/',
+    path: '/users/',
+    getParentRoute: () => DashboardLayoutRoute,
+  } as any)
 const DashboardLayoutApplicationsIndexRoute =
   DashboardLayoutApplicationsIndexRouteImport.update({
     id: '/applications/',
@@ -57,9 +64,9 @@ const DashboardLayoutAccountIndexRoute =
     path: '/account/',
     getParentRoute: () => DashboardLayoutRoute,
   } as any)
-const AdminLayoutUsersIndexRoute = AdminLayoutUsersIndexRouteImport.update({
-  id: '/users/',
-  path: '/users/',
+const AdminLayoutTenantsIndexRoute = AdminLayoutTenantsIndexRouteImport.update({
+  id: '/tenants/',
+  path: '/tenants/',
   getParentRoute: () => AdminLayoutRoute,
 } as any)
 const DashboardLayoutApplicationsNewRoute =
@@ -83,9 +90,10 @@ export interface FileRoutesByFullPath {
   '/dashboard/': typeof DashboardLayoutIndexRoute
   '/dashboard/applications/$id': typeof DashboardLayoutApplicationsIdRoute
   '/dashboard/applications/new': typeof DashboardLayoutApplicationsNewRoute
-  '/admin/users/': typeof AdminLayoutUsersIndexRoute
+  '/admin/tenants/': typeof AdminLayoutTenantsIndexRoute
   '/dashboard/account/': typeof DashboardLayoutAccountIndexRoute
   '/dashboard/applications/': typeof DashboardLayoutApplicationsIndexRoute
+  '/dashboard/users/': typeof DashboardLayoutUsersIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -93,9 +101,10 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardLayoutIndexRoute
   '/dashboard/applications/$id': typeof DashboardLayoutApplicationsIdRoute
   '/dashboard/applications/new': typeof DashboardLayoutApplicationsNewRoute
-  '/admin/users': typeof AdminLayoutUsersIndexRoute
+  '/admin/tenants': typeof AdminLayoutTenantsIndexRoute
   '/dashboard/account': typeof DashboardLayoutAccountIndexRoute
   '/dashboard/applications': typeof DashboardLayoutApplicationsIndexRoute
+  '/dashboard/users': typeof DashboardLayoutUsersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -106,9 +115,10 @@ export interface FileRoutesById {
   '/dashboard/_layout/': typeof DashboardLayoutIndexRoute
   '/dashboard/_layout/applications/$id': typeof DashboardLayoutApplicationsIdRoute
   '/dashboard/_layout/applications/new': typeof DashboardLayoutApplicationsNewRoute
-  '/admin/_layout/users/': typeof AdminLayoutUsersIndexRoute
+  '/admin/_layout/tenants/': typeof AdminLayoutTenantsIndexRoute
   '/dashboard/_layout/account/': typeof DashboardLayoutAccountIndexRoute
   '/dashboard/_layout/applications/': typeof DashboardLayoutApplicationsIndexRoute
+  '/dashboard/_layout/users/': typeof DashboardLayoutUsersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -120,9 +130,10 @@ export interface FileRouteTypes {
     | '/dashboard/'
     | '/dashboard/applications/$id'
     | '/dashboard/applications/new'
-    | '/admin/users/'
+    | '/admin/tenants/'
     | '/dashboard/account/'
     | '/dashboard/applications/'
+    | '/dashboard/users/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -130,9 +141,10 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dashboard/applications/$id'
     | '/dashboard/applications/new'
-    | '/admin/users'
+    | '/admin/tenants'
     | '/dashboard/account'
     | '/dashboard/applications'
+    | '/dashboard/users'
   id:
     | '__root__'
     | '/'
@@ -142,9 +154,10 @@ export interface FileRouteTypes {
     | '/dashboard/_layout/'
     | '/dashboard/_layout/applications/$id'
     | '/dashboard/_layout/applications/new'
-    | '/admin/_layout/users/'
+    | '/admin/_layout/tenants/'
     | '/dashboard/_layout/account/'
     | '/dashboard/_layout/applications/'
+    | '/dashboard/_layout/users/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -190,6 +203,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLayoutIndexRouteImport
       parentRoute: typeof AdminLayoutRoute
     }
+    '/dashboard/_layout/users/': {
+      id: '/dashboard/_layout/users/'
+      path: '/users'
+      fullPath: '/dashboard/users/'
+      preLoaderRoute: typeof DashboardLayoutUsersIndexRouteImport
+      parentRoute: typeof DashboardLayoutRoute
+    }
     '/dashboard/_layout/applications/': {
       id: '/dashboard/_layout/applications/'
       path: '/applications'
@@ -204,11 +224,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardLayoutAccountIndexRouteImport
       parentRoute: typeof DashboardLayoutRoute
     }
-    '/admin/_layout/users/': {
-      id: '/admin/_layout/users/'
-      path: '/users'
-      fullPath: '/admin/users/'
-      preLoaderRoute: typeof AdminLayoutUsersIndexRouteImport
+    '/admin/_layout/tenants/': {
+      id: '/admin/_layout/tenants/'
+      path: '/tenants'
+      fullPath: '/admin/tenants/'
+      preLoaderRoute: typeof AdminLayoutTenantsIndexRouteImport
       parentRoute: typeof AdminLayoutRoute
     }
     '/dashboard/_layout/applications/new': {
@@ -230,12 +250,12 @@ declare module '@tanstack/react-router' {
 
 interface AdminLayoutRouteChildren {
   AdminLayoutIndexRoute: typeof AdminLayoutIndexRoute
-  AdminLayoutUsersIndexRoute: typeof AdminLayoutUsersIndexRoute
+  AdminLayoutTenantsIndexRoute: typeof AdminLayoutTenantsIndexRoute
 }
 
 const AdminLayoutRouteChildren: AdminLayoutRouteChildren = {
   AdminLayoutIndexRoute: AdminLayoutIndexRoute,
-  AdminLayoutUsersIndexRoute: AdminLayoutUsersIndexRoute,
+  AdminLayoutTenantsIndexRoute: AdminLayoutTenantsIndexRoute,
 }
 
 const AdminLayoutRouteWithChildren = AdminLayoutRoute._addFileChildren(
@@ -248,6 +268,7 @@ interface DashboardLayoutRouteChildren {
   DashboardLayoutApplicationsNewRoute: typeof DashboardLayoutApplicationsNewRoute
   DashboardLayoutAccountIndexRoute: typeof DashboardLayoutAccountIndexRoute
   DashboardLayoutApplicationsIndexRoute: typeof DashboardLayoutApplicationsIndexRoute
+  DashboardLayoutUsersIndexRoute: typeof DashboardLayoutUsersIndexRoute
 }
 
 const DashboardLayoutRouteChildren: DashboardLayoutRouteChildren = {
@@ -256,6 +277,7 @@ const DashboardLayoutRouteChildren: DashboardLayoutRouteChildren = {
   DashboardLayoutApplicationsNewRoute: DashboardLayoutApplicationsNewRoute,
   DashboardLayoutAccountIndexRoute: DashboardLayoutAccountIndexRoute,
   DashboardLayoutApplicationsIndexRoute: DashboardLayoutApplicationsIndexRoute,
+  DashboardLayoutUsersIndexRoute: DashboardLayoutUsersIndexRoute,
 }
 
 const DashboardLayoutRouteWithChildren = DashboardLayoutRoute._addFileChildren(

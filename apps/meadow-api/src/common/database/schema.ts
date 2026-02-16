@@ -1,18 +1,20 @@
 import { pgEnum, pgTable, text, timestamp, uuid, jsonb, index, varchar, unique } from 'drizzle-orm/pg-core'
 import { relations } from 'drizzle-orm'
 
-export const userStatusEnum = pgEnum('user_status', ['pending', 'approved', 'rejected'])
-export const userTypeEnum = pgEnum('user_type', ['god', 'user'])
+export const tenantStatusEnum = pgEnum('tenant_status', ['pending', 'approved', 'rejected'])
+export const tenantTypeEnum = pgEnum('tenant_type', ['admin', 'tenant'])
+export const endUserStatusEnum = pgEnum('end_user_status', ['active', 'blocked'])
 export const signinRequestStatusEnum = pgEnum('signin_request_status', ['pending', 'completed', 'expired'])
 export const loginAttemptStatusEnum = pgEnum('login_attempt_status', ['pending', 'success', 'failed'])
+export const environmentTypeEnum = pgEnum('environment_type', ['development', 'production'])
 
-export const users = pgTable(
-  'users',
+export const tenants = pgTable(
+  'tenants',
   {
     id: uuid().primaryKey().defaultRandom(),
     name: text('name').notNull().default(''),
-    status: userStatusEnum().notNull().default('pending'),
-    type: userTypeEnum().notNull().default('user'),
+    status: tenantStatusEnum().notNull().default('pending'),
+    type: tenantTypeEnum().notNull().default('tenant'),
     metadata: jsonb('metadata'),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     modifiedAt: timestamp('modified_at').defaultNow().notNull(),
@@ -23,7 +25,8 @@ export const globalIdentifiers = pgTable(
   'global_identifiers',
   {
     id: uuid().primaryKey().defaultRandom(),
-    userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    tenantId: uuid('tenant_id').notNull().references(() => tenants.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }),
     method: varchar('method', { length: 255 }).notNull(),
     namespace: varchar('namespace', { length: 255 }),
     chainId: varchar('chain_id', { length: 255 }),
@@ -34,7 +37,7 @@ export const globalIdentifiers = pgTable(
     modifiedAt: timestamp('modified_at').defaultNow().notNull(),
   },
   table => [
-    unique('global_identifiers_composite_unique').on(table.method, table.namespace, table.chainId, table.scopedIdentifier),
+    index('global_identifiers_tenant_id_idx').on(table.tenantId),
     index('global_identifiers_user_id_idx').on(table.userId),
     index('global_identifiers_scoped_identifier_idx').on(table.scopedIdentifier),
   ],
@@ -44,15 +47,15 @@ export const sessions = pgTable(
   'sessions',
   {
     id: uuid().primaryKey().defaultRandom(),
-    userId: uuid('user_id')
+    tenantId: uuid('tenant_id')
       .notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
+      .references(() => tenants.id, { onDelete: 'cascade' }),
     ipAddress: text('ip_address'),
     userAgent: text('user_agent'),
     expiresAt: timestamp('expires_at').notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
   },
-  table => [index('sessions_user_id_idx').on(table.userId)],
+  table => [index('sessions_tenant_id_idx').on(table.tenantId)],
 )
 
 export const signinRequests = pgTable(
@@ -73,16 +76,58 @@ export const applications = pgTable(
   'applications',
   {
     id: uuid().primaryKey().defaultRandom(),
-    userId: uuid('user_id')
+    tenantId: uuid('tenant_id')
       .notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
-    hydraClientId: text('hydra_client_id').notNull().unique(),
+      .references(() => tenants.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     modifiedAt: timestamp('modified_at').defaultNow().notNull(),
   },
   table => [
-    index('applications_user_id_idx').on(table.userId),
+    index('applications_tenant_id_idx').on(table.tenantId),
+  ],
+)
+
+export const environments = pgTable(
+  'environments',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    applicationId: uuid('application_id')
+      .notNull()
+      .references(() => applications.id, { onDelete: 'cascade' }),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    type: environmentTypeEnum().notNull(),
+    hydraClientId: text('hydra_client_id').notNull().unique(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    modifiedAt: timestamp('modified_at').defaultNow().notNull(),
+  },
+  table => [
+    index('environments_application_id_idx').on(table.applicationId),
+    index('environments_tenant_id_idx').on(table.tenantId),
+    unique('environments_app_type_unique').on(table.applicationId, table.type),
+  ],
+)
+
+export const users = pgTable(
+  'users',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    environmentId: uuid('environment_id')
+      .notNull()
+      .references(() => environments.id, { onDelete: 'cascade' }),
+    status: endUserStatusEnum().notNull().default('active'),
+    metadata: jsonb('metadata'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    modifiedAt: timestamp('modified_at').defaultNow().notNull(),
+  },
+  table => [
+    index('users_tenant_id_idx').on(table.tenantId),
+    index('users_environment_id_idx').on(table.environmentId),
   ],
 )
 
@@ -91,6 +136,7 @@ export const loginAttempts = pgTable(
   {
     id: uuid().primaryKey().defaultRandom(),
     userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+    environmentId: uuid('environment_id').references(() => environments.id, { onDelete: 'set null' }),
     hydraChallenge: text('hydra_challenge').notNull().unique(),
     hydraClientId: text('hydra_client_id').notNull(),
     status: loginAttemptStatusEnum().notNull().default('pending'),
@@ -106,25 +152,44 @@ export const loginAttempts = pgTable(
   ],
 )
 
-export const usersRelations = relations(users, ({ many }) => ({
+// Relations
+
+export const tenantsRelations = relations(tenants, ({ many }) => ({
   sessions: many(sessions),
   applications: many(applications),
-  loginAttempts: many(loginAttempts),
+  environments: many(environments),
   globalIdentifiers: many(globalIdentifiers),
+  users: many(users),
 }))
 
 export const sessionsRelations = relations(sessions, ({ one }) => ({
-  user: one(users, { fields: [sessions.userId], references: [users.id] }),
+  tenant: one(tenants, { fields: [sessions.tenantId], references: [tenants.id] }),
 }))
 
-export const applicationsRelations = relations(applications, ({ one }) => ({
-  user: one(users, { fields: [applications.userId], references: [users.id] }),
+export const applicationsRelations = relations(applications, ({ one, many }) => ({
+  tenant: one(tenants, { fields: [applications.tenantId], references: [tenants.id] }),
+  environments: many(environments),
+}))
+
+export const environmentsRelations = relations(environments, ({ one, many }) => ({
+  application: one(applications, { fields: [environments.applicationId], references: [applications.id] }),
+  tenant: one(tenants, { fields: [environments.tenantId], references: [tenants.id] }),
+  users: many(users),
+}))
+
+export const globalIdentifiersRelations = relations(globalIdentifiers, ({ one }) => ({
+  tenant: one(tenants, { fields: [globalIdentifiers.tenantId], references: [tenants.id] }),
+  user: one(users, { fields: [globalIdentifiers.userId], references: [users.id] }),
+}))
+
+export const usersRelations = relations(users, ({ one, many }) => ({
+  tenant: one(tenants, { fields: [users.tenantId], references: [tenants.id] }),
+  environment: one(environments, { fields: [users.environmentId], references: [environments.id] }),
+  globalIdentifiers: many(globalIdentifiers),
+  loginAttempts: many(loginAttempts),
 }))
 
 export const loginAttemptsRelations = relations(loginAttempts, ({ one }) => ({
   user: one(users, { fields: [loginAttempts.userId], references: [users.id] }),
-}))
-
-export const globalIdentifiersRelations = relations(globalIdentifiers, ({ one }) => ({
-  user: one(users, { fields: [globalIdentifiers.userId], references: [users.id] }),
+  environment: one(environments, { fields: [loginAttempts.environmentId], references: [environments.id] }),
 }))

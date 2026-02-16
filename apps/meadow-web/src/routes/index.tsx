@@ -25,19 +25,19 @@ function LandingPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="max-w-md w-full text-center space-y-8 p-8">
         <div>
-          <h1 className="text-4xl font-bold text-gray-900">Meadow</h1>
-          <p className="mt-3 text-lg text-gray-500">Open-source OIDC provider powered by Ethereum</p>
+          <h1 className="text-4xl font-bold text-foreground">Meadow</h1>
+          <p className="mt-3 text-lg text-muted-foreground">Open-source OIDC provider powered by Ethereum</p>
         </div>
 
         {sessionLoading ? (
-          <p className="text-gray-400">Loading…</p>
+          <p className="text-muted-foreground">Loading&hellip;</p>
         ) : (
           <button
             onClick={handleConnect}
-            className="w-full py-3 px-6 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 transition-colors"
+            className="w-full py-3 px-6 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary/90 transition-colors"
           >
             Connect Wallet
           </button>

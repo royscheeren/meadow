@@ -1,32 +1,52 @@
-import { cleanExpiredSessions, createSession, deleteSession, deleteSessionsByUserId, getSessionById } from './session.js'
+import { cleanExpiredSessions, createSession, deleteSession, deleteSessionsByTenantId, getSessionById } from './session.js'
 import { getSigninRequestById, insertSigninRequest, updateSigninRequest } from './signin.js'
 import { getLoginAttemptByChallenge, insertLoginAttempt, updateLoginAttempt } from './loginAttempt.js'
-import { deleteApplication, getApplicationByHydraId, getApplicationsByUserId, insertApplication } from './application.js'
-import { getAllUsers, getUserById, getUserByScopedIdentifier, insertUser, updateUserById } from './user.js'
-import { getGlobalIdentifiersByUserId, insertGlobalIdentifier } from './globalIdentifier.js'
+import { deleteApplication, getApplicationById, getApplicationsByTenantId, insertApplication, updateApplicationName } from './application.js'
+import { getAllTenants, getTenantById, getTenantByScopedIdentifier, insertTenant, updateTenantById } from './tenant.js'
+import { getGlobalIdentifiersByTenantId, insertGlobalIdentifier } from './globalIdentifier.js'
+import { getAllEnvironmentUsers, getOrCreateEnvironmentUser, getEnvironmentUserById, updateEnvironmentUser } from './endUser.js'
+import {
+  insertEnvironment,
+  getEnvironmentsByApplicationId,
+  getEnvironmentById,
+  getEnvironmentByHydraClientId,
+  getEnvironmentByAppAndType,
+  deleteEnvironment,
+} from './environment.js'
 import { DatabaseQueries } from './queries.types.js'
 
 export const queries: DatabaseQueries = {
-  getUserById,
-  getUserByScopedIdentifier,
-  insertUser,
-  updateUserById,
-  getAllUsers,
+  getTenantById,
+  getTenantByScopedIdentifier,
+  insertTenant,
+  updateTenantById,
+  getAllTenants,
   createSession,
   getSessionById,
   deleteSession,
-  deleteSessionsByUserId,
+  deleteSessionsByTenantId,
   cleanExpiredSessions,
   insertSigninRequest,
   getSigninRequestById,
   updateSigninRequest,
   insertApplication,
-  getApplicationsByUserId,
-  getApplicationByHydraId,
+  getApplicationsByTenantId,
+  getApplicationById,
+  updateApplicationName,
   deleteApplication,
   insertLoginAttempt,
   getLoginAttemptByChallenge,
   updateLoginAttempt,
   insertGlobalIdentifier,
-  getGlobalIdentifiersByUserId,
+  getGlobalIdentifiersByTenantId,
+  insertEnvironment,
+  getEnvironmentsByApplicationId,
+  getEnvironmentById,
+  getEnvironmentByHydraClientId,
+  getEnvironmentByAppAndType,
+  deleteEnvironment,
+  getOrCreateEnvironmentUser,
+  getAllEnvironmentUsers,
+  getEnvironmentUserById,
+  updateEnvironmentUser,
 }

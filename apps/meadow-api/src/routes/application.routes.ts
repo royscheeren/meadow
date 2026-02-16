@@ -15,14 +15,16 @@ import {
   createApplication,
   deleteApplication,
   getApplicationById,
-  getApplicationsByUserId,
+  getApplicationsByTenantId,
   updateApplication,
+  createEnvironment,
+  deleteEnvironment,
   createApplicationSchema,
   updateApplicationSchema,
+  createEnvironmentSchema,
 } from '../modules/application/index.js'
 
 const db = createDatabaseConnection(env.DATABASE_URL)
-
 const application = new Hono<Env>()
 
 application.use('*', pinoHttpMiddleware())
@@ -33,44 +35,72 @@ application.use('*', sessionMiddleware)
 
 application.get('/', async c => {
   const { db: dbCtx, logger, hydra } = c.var
-  const userId = c.get('userId')
-  if (!userId) return c.json({ message: ERROR }, 401)
-  const data = await getApplicationsByUserId({ ...dbCtx, logger, hydra })(userId)
+  const tenantId = c.get('tenantId')
+  if (!tenantId) return c.json({ message: ERROR }, 401)
+  const data = await getApplicationsByTenantId({ ...dbCtx, logger, hydra })(tenantId)
   return c.json({ message: SUCCESS, data })
 })
 
 application.post('/', zValidator('json', createApplicationSchema), async c => {
   const { db: dbCtx, logger, hydra } = c.var
-  const userId = c.get('userId')
-  if (!userId) return c.json({ message: ERROR }, 401)
-  const result = await createApplication({ ...dbCtx, logger, hydra })(userId, c.req.valid('json'))
+  const tenantId = c.get('tenantId')
+  if (!tenantId) return c.json({ message: ERROR }, 401)
+  const result = await createApplication({ ...dbCtx, logger, hydra })(tenantId, c.req.valid('json'))
   if (!result) return c.json({ message: ERROR }, 403)
   return c.json({ message: SUCCESS, data: result }, 201)
 })
 
 application.get('/:id', async c => {
   const { db: dbCtx, logger, hydra } = c.var
-  const userId = c.get('userId')
-  if (!userId) return c.json({ message: ERROR }, 401)
-  const result = await getApplicationById({ ...dbCtx, logger, hydra })(userId, c.req.param('id'))
+  const tenantId = c.get('tenantId')
+  if (!tenantId) return c.json({ message: ERROR }, 401)
+  const result = await getApplicationById({ ...dbCtx, logger, hydra })(tenantId, c.req.param('id'))
   if (!result) return c.json({ message: ERROR }, 404)
   return c.json({ message: SUCCESS, data: result })
 })
 
 application.patch('/:id', zValidator('json', updateApplicationSchema), async c => {
   const { db: dbCtx, logger, hydra } = c.var
-  const userId = c.get('userId')
-  if (!userId) return c.json({ message: ERROR }, 401)
-  const result = await updateApplication({ ...dbCtx, logger, hydra })(userId, c.req.param('id'), c.req.valid('json'))
+  const tenantId = c.get('tenantId')
+  if (!tenantId) return c.json({ message: ERROR }, 401)
+  const result = await updateApplication({ ...dbCtx, logger, hydra })(tenantId, c.req.param('id'), c.req.valid('json'))
   if (!result) return c.json({ message: ERROR }, 404)
   return c.json({ message: SUCCESS, data: result })
 })
 
 application.delete('/:id', async c => {
   const { db: dbCtx, logger, hydra } = c.var
-  const userId = c.get('userId')
-  if (!userId) return c.json({ message: ERROR }, 401)
-  const result = await deleteApplication({ ...dbCtx, logger, hydra })(userId, c.req.param('id'))
+  const tenantId = c.get('tenantId')
+  if (!tenantId) return c.json({ message: ERROR }, 401)
+  const result = await deleteApplication({ ...dbCtx, logger, hydra })(tenantId, c.req.param('id'))
+  if (!result) return c.json({ message: ERROR }, 404)
+  return c.json({ message: SUCCESS })
+})
+
+// Environment routes
+application.get('/:appId/environments', async c => {
+  const { db: dbCtx, logger, hydra } = c.var
+  const tenantId = c.get('tenantId')
+  if (!tenantId) return c.json({ message: ERROR }, 401)
+  const app = await getApplicationById({ ...dbCtx, logger, hydra })(tenantId, c.req.param('appId'))
+  if (!app) return c.json({ message: ERROR }, 404)
+  return c.json({ message: SUCCESS, data: app.environments })
+})
+
+application.post('/:appId/environments', zValidator('json', createEnvironmentSchema), async c => {
+  const { db: dbCtx, logger, hydra } = c.var
+  const tenantId = c.get('tenantId')
+  if (!tenantId) return c.json({ message: ERROR }, 401)
+  const result = await createEnvironment({ ...dbCtx, logger, hydra })(tenantId, c.req.param('appId'), c.req.valid('json'))
+  if (!result) return c.json({ message: ERROR }, 409)
+  return c.json({ message: SUCCESS, data: result }, 201)
+})
+
+application.delete('/:appId/environments/:envId', async c => {
+  const { db: dbCtx, logger, hydra } = c.var
+  const tenantId = c.get('tenantId')
+  if (!tenantId) return c.json({ message: ERROR }, 401)
+  const result = await deleteEnvironment({ ...dbCtx, logger, hydra })(tenantId, c.req.param('appId'), c.req.param('envId'))
   if (!result) return c.json({ message: ERROR }, 404)
   return c.json({ message: SUCCESS })
 })

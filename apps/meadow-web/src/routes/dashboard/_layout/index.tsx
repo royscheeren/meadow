@@ -18,12 +18,6 @@ function DashboardHome() {
         <p className="mt-1 text-muted-foreground font-mono text-sm">{session?.address}</p>
       </div>
 
-      {session?.status === 'pending' && (
-        <div className="rounded-lg bg-yellow-50 border border-yellow-200 p-4 text-sm text-yellow-800">
-          Your account is pending approval by an administrator.
-        </div>
-      )}
-
       {session?.status === 'approved' && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Link

@@ -31,7 +31,7 @@
         "buildTargetName": "build",
         "previewTargetName": "preview",
         "testTargetName": "test",
-        "serveTargetName": "dev",
+        "serveTargetName": "serve",
         "serveStaticTargetName": "serve-static"
       }
     }

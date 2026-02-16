@@ -22,6 +22,6 @@ export const sessionMiddleware = createMiddleware<Env>(async (c, next): Promise<
     return c.json({ error: SESSION_EXPIRED_ERROR }, 401)
   }
 
-  c.set('userId', session.userId)
+  c.set('tenantId', session.tenantId)
   await next()
 })

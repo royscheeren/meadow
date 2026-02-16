@@ -11,7 +11,7 @@ import { createDatabaseConnection } from '../common/database/database.js'
 import { queries } from '../common/database/queries/queries.js'
 import { env } from '../common/config/env.js'
 import { ERROR, SUCCESS } from '../common/constants/http.js'
-import { getAllUsers, updateUserStatus, updateUserStatusSchema } from '../modules/user/index.js'
+import { getAllTenants, updateTenantStatus, updateTenantStatusSchema } from '../modules/tenant/index.js'
 
 const db = createDatabaseConnection(env.DATABASE_URL)
 
@@ -23,22 +23,22 @@ admin.use('*', databaseMiddleware(db, queries))
 admin.use('*', sessionMiddleware)
 admin.use('*', adminMiddleware)
 
-admin.get('/users', async c => {
+admin.get('/tenants', async c => {
   const { db: dbCtx, logger } = c.var
-  const data = await getAllUsers({ ...dbCtx, logger })()
+  const data = await getAllTenants({ ...dbCtx, logger })()
   return c.json({ message: SUCCESS, data })
 })
 
-admin.patch('/users/:id/status', zValidator('json', updateUserStatusSchema), async c => {
+admin.patch('/tenants/:id/status', zValidator('json', updateTenantStatusSchema), async c => {
   const { db: dbCtx, logger } = c.var
-  const result = await updateUserStatus({ ...dbCtx, logger })(c.req.param('id'), c.req.valid('json'))
+  const result = await updateTenantStatus({ ...dbCtx, logger })(c.req.param('id'), c.req.valid('json'))
   if (!result) return c.json({ message: ERROR }, 404)
   return c.json({ message: SUCCESS, data: result })
 })
 
-admin.delete('/users/:id', async c => {
+admin.delete('/tenants/:id', async c => {
   const { db: dbCtx } = c.var
-  await dbCtx.queries.updateUserById(dbCtx.db)(c.req.param('id'), { status: 'rejected' })
+  await dbCtx.queries.updateTenantById(dbCtx.db)(c.req.param('id'), { status: 'rejected' })
   return c.json({ message: SUCCESS })
 })
 

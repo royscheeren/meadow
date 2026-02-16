@@ -72,22 +72,22 @@ auth.post('/signin/:id/complete', zValidator('json', completeSigninSchema), asyn
   return c.json({ message: SUCCESS }, 200)
 })
 
-auth.get('/user', sessionMiddleware, async c => {
+auth.get('/me', sessionMiddleware, async c => {
   const { db: dbCtx } = c.var
-  const userId = c.get('userId')
-  if (!userId) return c.json({ message: ERROR }, 401)
-  const user = await dbCtx.queries.getUserById(dbCtx.db)(userId)
-  if (!user) return c.json({ message: ERROR }, 404)
-  return c.json({ message: SUCCESS, data: user })
+  const tenantId = c.get('tenantId')
+  if (!tenantId) return c.json({ message: ERROR }, 401)
+  const tenant = await dbCtx.queries.getTenantById(dbCtx.db)(tenantId)
+  if (!tenant) return c.json({ message: ERROR }, 404)
+  return c.json({ message: SUCCESS, data: tenant })
 })
 
 auth.post('/logout', sessionMiddleware, async c => {
   const { db: dbCtx, logger } = c.var
-  const userId = c.get('userId')
-  if (!userId) return c.json({ message: ERROR }, 401)
-  await dbCtx.queries.deleteSessionsByUserId(dbCtx.db)(userId)
+  const tenantId = c.get('tenantId')
+  if (!tenantId) return c.json({ message: ERROR }, 401)
+  await dbCtx.queries.deleteSessionsByTenantId(dbCtx.db)(tenantId)
   deleteCookie(c, 'meadow_session', { path: '/' })
-  logger.info({ userId }, 'User logged out')
+  logger.info({ tenantId }, 'Tenant logged out')
   return c.json({ message: SUCCESS })
 })
 

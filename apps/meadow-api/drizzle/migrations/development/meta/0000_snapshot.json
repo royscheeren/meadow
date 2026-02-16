@@ -1,5 +1,5 @@
 {
-  "id": "0a4c3068-200e-4a15-81a0-f774ec915754",
+  "id": "1e5eb495-1c89-4f4f-80c4-1716ac61c290",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -15,15 +15,9 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "user_id": {
-          "name": "user_id",
+        "tenant_id": {
+          "name": "tenant_id",
           "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "hydra_client_id": {
-          "name": "hydra_client_id",
-          "type": "text",
           "primaryKey": false,
           "notNull": true
         },
@@ -49,11 +43,11 @@
         }
       },
       "indexes": {
-        "applications_user_id_idx": {
-          "name": "applications_user_id_idx",
+        "applications_tenant_id_idx": {
+          "name": "applications_tenant_id_idx",
           "columns": [
             {
-              "expression": "user_id",
+              "expression": "tenant_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -66,12 +60,129 @@
         }
       },
       "foreignKeys": {
-        "applications_user_id_users_id_fk": {
-          "name": "applications_user_id_users_id_fk",
+        "applications_tenant_id_tenants_id_fk": {
+          "name": "applications_tenant_id_tenants_id_fk",
           "tableFrom": "applications",
-          "tableTo": "users",
+          "tableTo": "tenants",
           "columnsFrom": [
-            "user_id"
+            "tenant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.environments": {
+      "name": "environments",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "application_id": {
+          "name": "application_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "environment_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hydra_client_id": {
+          "name": "hydra_client_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "modified_at": {
+          "name": "modified_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "environments_application_id_idx": {
+          "name": "environments_application_id_idx",
+          "columns": [
+            {
+              "expression": "application_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "environments_tenant_id_idx": {
+          "name": "environments_tenant_id_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "environments_application_id_applications_id_fk": {
+          "name": "environments_application_id_applications_id_fk",
+          "tableFrom": "environments",
+          "tableTo": "applications",
+          "columnsFrom": [
+            "application_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "environments_tenant_id_tenants_id_fk": {
+          "name": "environments_tenant_id_tenants_id_fk",
+          "tableFrom": "environments",
+          "tableTo": "tenants",
+          "columnsFrom": [
+            "tenant_id"
           ],
           "columnsTo": [
             "id"
@@ -82,11 +193,19 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "applications_hydra_client_id_unique": {
-          "name": "applications_hydra_client_id_unique",
+        "environments_hydra_client_id_unique": {
+          "name": "environments_hydra_client_id_unique",
           "nullsNotDistinct": false,
           "columns": [
             "hydra_client_id"
+          ]
+        },
+        "environments_app_type_unique": {
+          "name": "environments_app_type_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "application_id",
+            "type"
           ]
         }
       },
@@ -105,11 +224,17 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
         "user_id": {
           "name": "user_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "method": {
           "name": "method",
@@ -163,6 +288,21 @@
         }
       },
       "indexes": {
+        "global_identifiers_tenant_id_idx": {
+          "name": "global_identifiers_tenant_id_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "global_identifiers_user_id_idx": {
           "name": "global_identifiers_user_id_idx",
           "columns": [
@@ -195,6 +335,19 @@
         }
       },
       "foreignKeys": {
+        "global_identifiers_tenant_id_tenants_id_fk": {
+          "name": "global_identifiers_tenant_id_tenants_id_fk",
+          "tableFrom": "global_identifiers",
+          "tableTo": "tenants",
+          "columnsFrom": [
+            "tenant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
         "global_identifiers_user_id_users_id_fk": {
           "name": "global_identifiers_user_id_users_id_fk",
           "tableFrom": "global_identifiers",
@@ -210,18 +363,7 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "global_identifiers_composite_unique": {
-          "name": "global_identifiers_composite_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "method",
-            "namespace",
-            "chain_id",
-            "scoped_identifier"
-          ]
-        }
-      },
+      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
@@ -239,6 +381,12 @@
         },
         "user_id": {
           "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "environment_id": {
+          "name": "environment_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
@@ -331,6 +479,19 @@
           ],
           "onDelete": "set null",
           "onUpdate": "no action"
+        },
+        "login_attempts_environment_id_environments_id_fk": {
+          "name": "login_attempts_environment_id_environments_id_fk",
+          "tableFrom": "login_attempts",
+          "tableTo": "environments",
+          "columnsFrom": [
+            "environment_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -358,8 +519,8 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "user_id": {
-          "name": "user_id",
+        "tenant_id": {
+          "name": "tenant_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -391,11 +552,11 @@
         }
       },
       "indexes": {
-        "sessions_user_id_idx": {
-          "name": "sessions_user_id_idx",
+        "sessions_tenant_id_idx": {
+          "name": "sessions_tenant_id_idx",
           "columns": [
             {
-              "expression": "user_id",
+              "expression": "tenant_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -408,12 +569,12 @@
         }
       },
       "foreignKeys": {
-        "sessions_user_id_users_id_fk": {
-          "name": "sessions_user_id_users_id_fk",
+        "sessions_tenant_id_tenants_id_fk": {
+          "name": "sessions_tenant_id_tenants_id_fk",
           "tableFrom": "sessions",
-          "tableTo": "users",
+          "tableTo": "tenants",
           "columnsFrom": [
-            "user_id"
+            "tenant_id"
           ],
           "columnsTo": [
             "id"
@@ -503,8 +664,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.users": {
-      "name": "users",
+    "public.tenants": {
+      "name": "tenants",
       "schema": "",
       "columns": {
         "id": {
@@ -523,7 +684,7 @@
         },
         "status": {
           "name": "status",
-          "type": "user_status",
+          "type": "tenant_status",
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": true,
@@ -531,11 +692,11 @@
         },
         "type": {
           "name": "type",
-          "type": "user_type",
+          "type": "tenant_type",
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": true,
-          "default": "'user'"
+          "default": "'tenant'"
         },
         "metadata": {
           "name": "metadata",
@@ -565,9 +726,143 @@
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
+    },
+    "public.users": {
+      "name": "users",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "environment_id": {
+          "name": "environment_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "end_user_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "modified_at": {
+          "name": "modified_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "users_tenant_id_idx": {
+          "name": "users_tenant_id_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "users_environment_id_idx": {
+          "name": "users_environment_id_idx",
+          "columns": [
+            {
+              "expression": "environment_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "users_tenant_id_tenants_id_fk": {
+          "name": "users_tenant_id_tenants_id_fk",
+          "tableFrom": "users",
+          "tableTo": "tenants",
+          "columnsFrom": [
+            "tenant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "users_environment_id_environments_id_fk": {
+          "name": "users_environment_id_environments_id_fk",
+          "tableFrom": "users",
+          "tableTo": "environments",
+          "columnsFrom": [
+            "environment_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
     }
   },
   "enums": {
+    "public.end_user_status": {
+      "name": "end_user_status",
+      "schema": "public",
+      "values": [
+        "active",
+        "blocked"
+      ]
+    },
+    "public.environment_type": {
+      "name": "environment_type",
+      "schema": "public",
+      "values": [
+        "development",
+        "production"
+      ]
+    },
     "public.login_attempt_status": {
       "name": "login_attempt_status",
       "schema": "public",
@@ -586,8 +881,8 @@
         "expired"
       ]
     },
-    "public.user_status": {
-      "name": "user_status",
+    "public.tenant_status": {
+      "name": "tenant_status",
       "schema": "public",
       "values": [
         "pending",
@@ -595,12 +890,12 @@
         "rejected"
       ]
     },
-    "public.user_type": {
-      "name": "user_type",
+    "public.tenant_type": {
+      "name": "tenant_type",
       "schema": "public",
       "values": [
-        "god",
-        "user"
+        "admin",
+        "tenant"
       ]
     }
   },

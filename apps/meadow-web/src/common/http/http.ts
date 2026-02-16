@@ -29,13 +29,13 @@ const base = (fetch: typeof globalThis.fetch) =>
   }
 
 export const httpGet = (fetch: typeof globalThis.fetch) =>
-  <T>(path: string) => base<T>(fetch)('GET', path)
+  <T>(path: string) => base(fetch)<T>('GET', path)
 
 export const httpPost = (fetch: typeof globalThis.fetch) =>
-  <T>(path: string, options?: HttpOptions) => base<T>(fetch)('POST', path, options)
+  <T>(path: string, options?: HttpOptions) => base(fetch)<T>('POST', path, options)
 
 export const httpPatch = (fetch: typeof globalThis.fetch) =>
-  <T>(path: string, options?: HttpOptions) => base<T>(fetch)('PATCH', path, options)
+  <T>(path: string, options?: HttpOptions) => base(fetch)<T>('PATCH', path, options)
 
 export const httpDelete = (fetch: typeof globalThis.fetch) =>
-  <T>(path: string) => base<T>(fetch)('DELETE', path)
+  <T>(path: string) => base(fetch)<T>('DELETE', path)

@@ -84,20 +84,27 @@ export const completeSignin =
         Effect.tryPromise({
           try: async () => {
             const address = request.ethereumAddress
-            const existing = await ctx.queries.getUserByEthereumAddress(ctx.db)(address)
+            const existing = await ctx.queries.getTenantByScopedIdentifier(ctx.db)(address)
             if (existing) return existing
-            const created = await ctx.queries.insertUser(ctx.db)({ ethereumAddress: address })
-            if (!created) throw new Error('Failed to create user')
+            const created = await ctx.queries.insertTenant(ctx.db)({})
+            if (!created) throw new Error('Failed to create tenant')
+            await ctx.queries.insertGlobalIdentifier(ctx.db)({
+              tenantId: created.id,
+              method: 'ethereum',
+              namespace: 'eip155',
+              chainId: '1',
+              scopedIdentifier: address,
+            })
             return created
           },
-          catch: () => new AuthError({ message: 'Failed to get or create user' }),
+          catch: () => new AuthError({ message: 'Failed to get or create tenant' }),
         }),
       ),
-      Effect.flatMap(user =>
+      Effect.flatMap(tenant =>
         Effect.tryPromise({
           try: () =>
             ctx.queries.createSession(ctx.db)({
-              userId: user.id,
+              tenantId: tenant.id,
               ipAddress: ip,
               userAgent,
               expiresAt: new Date(Date.now() + SESSION_TTL_MS),

@@ -9,13 +9,19 @@ const del = httpDelete(globalThis.fetch)
 export type CreateApplicationInput = {
   name: string
   redirectUris: string[]
+  postLogoutRedirectUris?: string[]
   grantTypes?: string[]
   responseTypes?: string[]
   scope?: string
   tokenEndpointAuthMethod?: string
+  clientUri?: string
+  logoUri?: string
+  allowedCorsOrigins?: string[]
 }
 
-export type UpdateApplicationInput = Partial<CreateApplicationInput>
+export type UpdateApplicationInput = {
+  name: string
+}
 
 export const fetchApplications = () => get<Application[]>('/applications')
 

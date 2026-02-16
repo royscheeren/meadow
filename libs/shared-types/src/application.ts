@@ -1,13 +1,10 @@
+import type { Environment } from './environment.js'
+
 export type Application = {
   id: string
-  userId: string
-  hydraClientId: string
+  tenantId: string
   name: string
-  redirectUris: string[]
-  grantTypes: string[]
-  responseTypes: string[]
-  scope: string
-  tokenEndpointAuthMethod: string
+  environments: Environment[]
   createdAt: Date
   modifiedAt: Date
 }
