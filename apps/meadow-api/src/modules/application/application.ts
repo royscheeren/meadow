@@ -5,7 +5,7 @@ import { DatabaseQueries } from '../../common/database/queries/queries.types.js'
 import { HydraAdmin } from '../../common/hydra/client.js'
 import * as oidc from '../../common/hydra/oidc.js'
 import { PinoLogger } from '../../common/logging/logger.js'
-import type { CreateApplicationInput, UpdateApplicationInput, CreateEnvironmentInput } from './application.validation.js'
+import type { CreateApplicationInput, UpdateApplicationInput, CreateEnvironmentInput, UpdateEnvironmentInput } from './application.validation.js'
 
 type ServiceContext = {
   db: DatabaseConnection
@@ -106,11 +106,12 @@ export const getApplicationById =
   }
 
 export const updateApplication =
-  ({ db, queries }: ServiceContext) =>
+  (ctx: ServiceContext) =>
   async (tenantId: string, appId: string, input: UpdateApplicationInput) => {
-    const app = await queries.getApplicationById(db)(appId)
+    const app = await ctx.queries.getApplicationById(ctx.db)(appId)
     if (!app || app.tenantId !== tenantId) return null
-    return queries.updateApplicationName(db)(appId, input.name)
+    await ctx.queries.updateApplicationName(ctx.db)(appId, input.name)
+    return getApplicationById(ctx)(tenantId, appId)
   }
 
 export const deleteApplication =
@@ -168,4 +169,28 @@ export const deleteEnvironment =
     try { await oidc.deleteClient(hydra)(env.hydraClientId) } catch { /* may be gone */ }
     await queries.deleteEnvironment(db)(environmentId)
     return true
+  }
+
+export const updateEnvironment =
+  ({ db, queries, hydra, logger }: ServiceContext) =>
+  async (tenantId: string, applicationId: string, environmentId: string, input: UpdateEnvironmentInput) => {
+    const env = await queries.getEnvironmentById(db)(environmentId)
+    if (!env || env.tenantId !== tenantId || env.applicationId !== applicationId) return null
+
+    const { data: current } = await oidc.getClient(hydra)(env.hydraClientId)
+
+    const merged = { ...current }
+    if (input.redirect_uris !== undefined) merged.redirect_uris = input.redirect_uris
+    if (input.post_logout_redirect_uris !== undefined) merged.post_logout_redirect_uris = input.post_logout_redirect_uris
+    if (input.grant_types !== undefined) merged.grant_types = input.grant_types
+    if (input.response_types !== undefined) merged.response_types = input.response_types
+    if (input.scope !== undefined) merged.scope = input.scope
+    if (input.token_endpoint_auth_method !== undefined) merged.token_endpoint_auth_method = input.token_endpoint_auth_method
+    if (input.client_uri !== undefined) merged.client_uri = input.client_uri ?? undefined
+    if (input.logo_uri !== undefined) merged.logo_uri = input.logo_uri ?? undefined
+    if (input.allowed_cors_origins !== undefined) merged.allowed_cors_origins = input.allowed_cors_origins
+
+    logger.info({ environmentId, applicationId }, 'Updating Hydra client for environment')
+    const { data: updated } = await oidc.updateClient(hydra)(env.hydraClientId, merged)
+    return flattenEnvironmentWithHydra(env as Record<string, unknown>, updated)
   }

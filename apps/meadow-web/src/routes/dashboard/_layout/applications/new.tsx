@@ -7,6 +7,7 @@ import { Button } from '../../../../common/components/ui/Button.js'
 import { Input, Textarea } from '../../../../common/components/ui/Input.js'
 import { Select } from '../../../../common/components/ui/Select.js'
 import { FieldGroup } from '../../../../common/components/ui/FieldGroup.js'
+import { GRANT_TYPE_OPTIONS, RESPONSE_TYPE_OPTIONS } from '../../../../common/constants/oidc.js'
 
 export const Route = createFileRoute('/dashboard/_layout/applications/new')({
   component: NewApplicationPage,
@@ -24,19 +25,6 @@ type FormValues = {
   logoUri: string
   allowedCorsOrigins: string
 }
-
-const GRANT_TYPE_OPTIONS = [
-  { value: 'authorization_code', label: 'Authorization Code' },
-  { value: 'refresh_token', label: 'Refresh Token' },
-  { value: 'client_credentials', label: 'Client Credentials' },
-  { value: 'implicit', label: 'Implicit' },
-] as const
-
-const RESPONSE_TYPE_OPTIONS = [
-  { value: 'code', label: 'Code' },
-  { value: 'id_token', label: 'ID Token' },
-  { value: 'token', label: 'Token' },
-] as const
 
 function NewApplicationPage() {
   const navigate = useNavigate()

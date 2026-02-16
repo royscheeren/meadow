@@ -19,9 +19,11 @@ import {
   updateApplication,
   createEnvironment,
   deleteEnvironment,
+  updateEnvironment,
   createApplicationSchema,
   updateApplicationSchema,
   createEnvironmentSchema,
+  updateEnvironmentSchema,
 } from '../modules/application/index.js'
 
 const db = createDatabaseConnection(env.DATABASE_URL)
@@ -94,6 +96,15 @@ application.post('/:appId/environments', zValidator('json', createEnvironmentSch
   const result = await createEnvironment({ ...dbCtx, logger, hydra })(tenantId, c.req.param('appId'), c.req.valid('json'))
   if (!result) return c.json({ message: ERROR }, 409)
   return c.json({ message: SUCCESS, data: result }, 201)
+})
+
+application.patch('/:appId/environments/:envId', zValidator('json', updateEnvironmentSchema), async c => {
+  const { db: dbCtx, logger, hydra } = c.var
+  const tenantId = c.get('tenantId')
+  if (!tenantId) return c.json({ message: ERROR }, 401)
+  const result = await updateEnvironment({ ...dbCtx, logger, hydra })(tenantId, c.req.param('appId'), c.req.param('envId'), c.req.valid('json'))
+  if (!result) return c.json({ message: ERROR }, 404)
+  return c.json({ message: SUCCESS, data: result })
 })
 
 application.delete('/:appId/environments/:envId', async c => {
