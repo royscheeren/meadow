@@ -18,6 +18,7 @@ export function Sidebar({ brand, navLinks, extra }: SidebarProps) {
   const routerState = useRouterState()
   const pathname = routerState.location.pathname
   const [collapsed, setCollapsed] = useState(false)
+  const isAccountActive = pathname.startsWith('/dashboard/account')
 
   return (
     <aside
@@ -73,14 +74,22 @@ export function Sidebar({ brand, navLinks, extra }: SidebarProps) {
       {session && (
         <div className={cn('border-t border-border p-3', collapsed && 'flex flex-col items-center')}>
           {collapsed ? (
-            <Avatar address={session.address} size="sm" />
+            <Link to="/dashboard/account" title="Account">
+              <Avatar address={session.address} size="sm" />
+            </Link>
           ) : (
             <div className="flex items-center gap-3">
               <Avatar address={session.address} />
               <div className="min-w-0 flex-1">
-                <p className="text-sm text-foreground truncate font-mono">
+                <Link
+                  to="/dashboard/account"
+                  className={cn(
+                    'block text-sm truncate font-mono transition-colors',
+                    isAccountActive ? 'text-primary' : 'text-foreground hover:text-primary',
+                  )}
+                >
                   {session.address.slice(0, 6)}&hellip;{session.address.slice(-4)}
-                </p>
+                </Link>
                 <button
                   onClick={disconnect}
                   className="text-xs text-muted-foreground hover:text-foreground transition-colors"

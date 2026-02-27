@@ -1,7 +1,7 @@
 import { serve } from '@hono/node-server'
 import { app } from './app.js'
 
-const port = Number(process.env.PORT) || 8787
+const port = Number(process.env.PORT) || 6767
 
 serve({ fetch: app.fetch, port }, (info) => {
   console.log(`Meadow API running on http://localhost:${info.port}`)

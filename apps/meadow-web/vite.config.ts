@@ -7,6 +7,6 @@ import { nodePolyfills } from 'vite-plugin-node-polyfills'
 export default defineConfig({
   plugins: [TanStackRouterVite(), react(), tailwindcss(), nodePolyfills()],
   server: {
-    port: 4200,
+    port: 4500,
   },
 })

@@ -40,8 +40,8 @@ services:
     environment:
       DSN: postgres://meadow:meadow@postgres:5432/hydra?sslmode=disable
       URLS_SELF_ISSUER: http://localhost:4444
-      URLS_LOGIN: ${HYDRA_LOGIN_URL:-http://host.docker.internal:8787/hydra/login}
-      URLS_CONSENT: ${HYDRA_CONSENT_URL:-http://host.docker.internal:8787/hydra/consent}
+      URLS_LOGIN: ${HYDRA_LOGIN_URL:-http://host.docker.internal:6767/hydra/login}
+      URLS_CONSENT: ${HYDRA_CONSENT_URL:-http://host.docker.internal:6767/hydra/consent}
       SERVE_PUBLIC_BASE_URL: http://0.0.0.0:4444
       SERVE_ADMIN_BASE_URL: http://0.0.0.0:4445
       SECRETS_SYSTEM: ${HYDRA_SYSTEM_SECRET:-change-me-to-a-random-32-char-secret!!}
@@ -49,7 +49,7 @@ services:
       TTL_ACCESS_TOKEN: 1h
       LOG_LEVEL: debug
       SERVE_PUBLIC_CORS_ENABLED: 'true'
-      SERVE_PUBLIC_CORS_ALLOWED_ORIGINS: http://localhost:4200
+      SERVE_PUBLIC_CORS_ALLOWED_ORIGINS: http://localhost:4500
       SERVE_PUBLIC_CORS_ALLOWED_METHODS: GET,POST,PUT,DELETE,OPTIONS
       SERVE_PUBLIC_CORS_ALLOWED_HEADERS: Authorization,Content-Type,Origin,Accept
       SERVE_PUBLIC_CORS_ALLOW_CREDENTIALS: 'true'

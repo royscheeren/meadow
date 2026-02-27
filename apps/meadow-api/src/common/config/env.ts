@@ -7,7 +7,7 @@ const envSchema = z.object({
   HYDRA_ADMIN_URL: z.string().url(),
   HYDRA_PUBLIC_URL: z.string().url(),
   EXTERNAL_URL: z.string().url(),
-  PORT: z.coerce.number().default(8787),
+  PORT: z.coerce.number().default(6767),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']).default('info'),
 })

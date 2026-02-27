@@ -15,10 +15,8 @@ export const Route = createFileRoute('/dashboard/_layout')({
 })
 
 const navLinks = [
-  { to: '/dashboard', label: 'Home', exact: true },
+  { to: '/dashboard', label: 'Overview', exact: true },
   { to: '/dashboard/applications', label: 'Applications' },
-  { to: '/dashboard/users', label: 'Users' },
-  { to: '/dashboard/account', label: 'Account' },
 ]
 
 function DashboardLayoutWrapper() {
@@ -70,7 +68,7 @@ function DashboardLayout() {
         />
 
         <main className="flex-1 overflow-y-auto">
-          <div className="p-8">
+          <div className="w-full max-w-6xl mx-auto p-8">
             <Outlet />
           </div>
         </main>
