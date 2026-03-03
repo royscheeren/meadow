@@ -88,7 +88,7 @@ function NewApplicationPage() {
   }
 
   return (
-    <div className="max-w-lg space-y-6">
+    <div className="w-full max-w-lg mx-auto space-y-6">
       <h1 className="text-2xl font-semibold text-foreground">New Application</h1>
 
       <form onSubmit={onSubmit} className="space-y-5 bg-card rounded-lg border border-border p-6">

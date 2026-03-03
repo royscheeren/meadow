@@ -1,0 +1,1512 @@
+openapi: 3.1.0
+info:
+  title: Meadow API
+  version: 0.0.1
+  description: OpenAPI specification for the current Meadow API routes.
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Proprietary
+servers:
+  - url: https://api.meadow.dev
+    description: Meadow API
+
+tags:
+  - name: System
+    description: Service health and platform status endpoints.
+  - name: Auth
+    description: SIWE authentication and tenant session lifecycle.
+  - name: Tenants
+    description: Tenant profile reads and updates.
+  - name: Users
+    description: Environment-scoped end user management.
+  - name: Applications
+    description: OIDC application and environment lifecycle.
+  - name: Admin
+    description: Administrator-only tenant moderation endpoints.
+  - name: Hydra
+    description: Ory Hydra login and consent integration endpoints.
+
+paths:
+  /:
+    get:
+      tags: [System]
+      summary: Health check
+      operationId: getHealth
+      security: []
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+
+  /auth/signin:
+    post:
+      tags: [Auth]
+      summary: Create a SIWE sign-in request
+      operationId: createSigninRequest
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSigninRequest'
+      responses:
+        '201':
+          description: Sign-in request created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateSigninResponse'
+        '400':
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+
+  /auth/signin/{id}/complete:
+    post:
+      tags: [Auth]
+      summary: Complete SIWE sign-in and create a session cookie
+      operationId: completeSignin
+      security: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteSigninRequest'
+      responses:
+        '200':
+          description: Sign-in completed
+          headers:
+            Set-Cookie:
+              description: Session cookie (`meadow_session`)
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessMessageResponse'
+        '401':
+          description: Invalid/expired sign-in attempt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageWithReasonResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Fetch the authenticated tenant
+      operationId: getCurrentTenant
+      security:
+        - CookieAuth: []
+      responses:
+        '200':
+          description: Current tenant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TenantResponse'
+        '401':
+          description: Missing/invalid session
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AuthErrorResponse'
+                  - $ref: '#/components/schemas/ErrorMessageResponse'
+        '404':
+          description: Tenant not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout and clear active tenant sessions
+      operationId: logout
+      security:
+        - CookieAuth: []
+      responses:
+        '200':
+          description: Logged out
+          headers:
+            Set-Cookie:
+              description: Cookie clear header for `meadow_session`
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessMessageResponse'
+        '401':
+          description: Missing/invalid session
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AuthErrorResponse'
+                  - $ref: '#/components/schemas/ErrorMessageResponse'
+
+  /tenants/{id}:
+    get:
+      tags: [Tenants]
+      summary: Get tenant by id
+      operationId: getTenantById
+      security:
+        - CookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Tenant found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TenantResponse'
+        '401':
+          description: Missing/invalid session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthErrorResponse'
+        '404':
+          description: Tenant not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+
+    patch:
+      tags: [Tenants]
+      summary: Update tenant profile
+      description: Caller must be authenticated as the same tenant id in the path.
+      operationId: updateTenantProfile
+      security:
+        - CookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTenantProfileRequest'
+      responses:
+        '200':
+          description: Tenant updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TenantResponse'
+        '401':
+          description: Missing/invalid session
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AuthErrorResponse'
+                  - $ref: '#/components/schemas/ErrorMessageResponse'
+        '403':
+          description: Forbidden (path id does not match current tenant)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+        '404':
+          description: Tenant not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+
+  /users:
+    get:
+      tags: [Users]
+      summary: List users for an environment
+      operationId: listEndUsers
+      security:
+        - CookieAuth: []
+      parameters:
+        - in: query
+          name: environmentId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Users found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EndUserListResponse'
+        '400':
+          description: Missing required environmentId query param
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentIdRequiredResponse'
+        '401':
+          description: Missing/invalid session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthErrorResponse'
+
+  /users/{id}:
+    get:
+      tags: [Users]
+      summary: Get a user by id for an environment
+      operationId: getEndUserById
+      security:
+        - CookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: environmentId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EndUserResponse'
+        '400':
+          description: Missing required environmentId query param
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentIdRequiredResponse'
+        '401':
+          description: Missing/invalid session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthErrorResponse'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+
+  /users/{id}/status:
+    patch:
+      tags: [Users]
+      summary: Update user status for an environment
+      operationId: updateEndUserStatus
+      security:
+        - CookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: environmentId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateEndUserStatusRequest'
+      responses:
+        '200':
+          description: User status updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EndUserResponse'
+        '400':
+          description: Missing required environmentId query param
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentIdRequiredResponse'
+        '401':
+          description: Missing/invalid session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthErrorResponse'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+
+  /applications:
+    get:
+      tags: [Applications]
+      summary: List applications for the authenticated tenant
+      operationId: listApplications
+      security:
+        - CookieAuth: []
+      responses:
+        '200':
+          description: Applications found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationListResponse'
+        '401':
+          description: Missing/invalid session
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AuthErrorResponse'
+                  - $ref: '#/components/schemas/ErrorMessageResponse'
+
+    post:
+      tags: [Applications]
+      summary: Create an application (and a development environment)
+      operationId: createApplication
+      security:
+        - CookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateApplicationRequest'
+      responses:
+        '201':
+          description: Application created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationResponse'
+        '401':
+          description: Missing/invalid session
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AuthErrorResponse'
+                  - $ref: '#/components/schemas/ErrorMessageResponse'
+        '403':
+          description: Tenant not approved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+
+  /applications/{id}:
+    get:
+      tags: [Applications]
+      summary: Get application by id
+      operationId: getApplicationById
+      security:
+        - CookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Application found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationResponse'
+        '401':
+          description: Missing/invalid session
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AuthErrorResponse'
+                  - $ref: '#/components/schemas/ErrorMessageResponse'
+        '404':
+          description: Application not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+
+    patch:
+      tags: [Applications]
+      summary: Rename an application
+      operationId: updateApplication
+      security:
+        - CookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateApplicationRequest'
+      responses:
+        '200':
+          description: Application updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationResponse'
+        '401':
+          description: Missing/invalid session
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AuthErrorResponse'
+                  - $ref: '#/components/schemas/ErrorMessageResponse'
+        '404':
+          description: Application not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+
+    delete:
+      tags: [Applications]
+      summary: Delete application
+      operationId: deleteApplication
+      security:
+        - CookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Application deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessMessageResponse'
+        '401':
+          description: Missing/invalid session
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AuthErrorResponse'
+                  - $ref: '#/components/schemas/ErrorMessageResponse'
+        '404':
+          description: Application not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+
+  /applications/{appId}/environments:
+    get:
+      tags: [Applications]
+      summary: List environments for an application
+      operationId: listEnvironments
+      security:
+        - CookieAuth: []
+      parameters:
+        - in: path
+          name: appId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Environments found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentListResponse'
+        '401':
+          description: Missing/invalid session
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AuthErrorResponse'
+                  - $ref: '#/components/schemas/ErrorMessageResponse'
+        '404':
+          description: Application not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+
+    post:
+      tags: [Applications]
+      summary: Create environment for an application
+      operationId: createEnvironment
+      security:
+        - CookieAuth: []
+      parameters:
+        - in: path
+          name: appId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateEnvironmentRequest'
+      responses:
+        '201':
+          description: Environment created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentResponse'
+        '401':
+          description: Missing/invalid session
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AuthErrorResponse'
+                  - $ref: '#/components/schemas/ErrorMessageResponse'
+        '409':
+          description: Environment already exists for type or app not found/owned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+
+  /applications/{appId}/environments/{envId}:
+    patch:
+      tags: [Applications]
+      summary: Update an environment's OIDC settings
+      operationId: updateEnvironment
+      security:
+        - CookieAuth: []
+      parameters:
+        - in: path
+          name: appId
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: path
+          name: envId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateEnvironmentRequest'
+      responses:
+        '200':
+          description: Environment updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvironmentResponse'
+        '401':
+          description: Missing/invalid session
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AuthErrorResponse'
+                  - $ref: '#/components/schemas/ErrorMessageResponse'
+        '404':
+          description: Environment not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+
+    delete:
+      tags: [Applications]
+      summary: Delete an environment
+      operationId: deleteEnvironment
+      security:
+        - CookieAuth: []
+      parameters:
+        - in: path
+          name: appId
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: path
+          name: envId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Environment deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessMessageResponse'
+        '401':
+          description: Missing/invalid session
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AuthErrorResponse'
+                  - $ref: '#/components/schemas/ErrorMessageResponse'
+        '404':
+          description: Environment not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+
+  /admin/tenants:
+    get:
+      tags: [Admin]
+      summary: List all tenants (admin only)
+      operationId: listTenantsAdmin
+      security:
+        - CookieAuth: []
+      responses:
+        '200':
+          description: Tenants found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TenantListResponse'
+        '401':
+          description: Missing/invalid session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthErrorResponse'
+        '403':
+          description: Not an admin tenant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthErrorResponse'
+
+  /admin/tenants/{id}/status:
+    patch:
+      tags: [Admin]
+      summary: Update tenant status (admin only)
+      operationId: updateTenantStatusAdmin
+      security:
+        - CookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTenantStatusRequest'
+      responses:
+        '200':
+          description: Tenant status updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TenantResponse'
+        '401':
+          description: Missing/invalid session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthErrorResponse'
+        '403':
+          description: Not an admin tenant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthErrorResponse'
+        '404':
+          description: Tenant not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageResponse'
+
+  /admin/tenants/{id}:
+    delete:
+      tags: [Admin]
+      summary: Reject tenant (admin only)
+      description: Current implementation sets tenant status to `rejected`.
+      operationId: rejectTenantAdmin
+      security:
+        - CookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Tenant rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessMessageResponse'
+        '401':
+          description: Missing/invalid session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthErrorResponse'
+        '403':
+          description: Not an admin tenant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthErrorResponse'
+
+  /hydra/login:
+    post:
+      tags: [Hydra]
+      summary: Initiate Hydra login flow
+      operationId: hydraInitiateLogin
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HydraInitiateLoginRequest'
+      responses:
+        '201':
+          description: Login attempt created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HydraLoginAttemptResponse'
+        '400':
+          description: Hydra login initiation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageWithReasonResponse'
+
+  /hydra/login/complete:
+    post:
+      tags: [Hydra]
+      summary: Complete Hydra login with wallet identity
+      operationId: hydraCompleteLogin
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HydraCompleteLoginRequest'
+      responses:
+        '200':
+          description: Hydra login completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HydraRedirectResponse'
+        '400':
+          description: Hydra login completion failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageWithReasonResponse'
+
+  /hydra/consent:
+    get:
+      tags: [Hydra]
+      summary: Handle Hydra consent
+      operationId: hydraHandleConsent
+      security: []
+      parameters:
+        - in: query
+          name: consent_challenge
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        '200':
+          description: Consent flow completed after redirect was followed by the client.
+        '302':
+          description: Redirect to Hydra continuation URL
+          headers:
+            Location:
+              description: Redirect target
+              schema:
+                type: string
+                format: uri
+        '400':
+          description: Consent handling failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessageWithReasonResponse'
+
+components:
+  securitySchemes:
+    CookieAuth:
+      type: apiKey
+      in: cookie
+      name: meadow_session
+
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, service]
+      properties:
+        status:
+          type: string
+          const: ok
+        service:
+          type: string
+          const: meadow-api
+
+    SuccessMessageResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          const: Success
+
+    ErrorMessageResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          const: Error
+
+    ErrorMessageWithReasonResponse:
+      type: object
+      required: [message, error]
+      properties:
+        message:
+          type: string
+          const: Error
+        error:
+          type: string
+
+    AuthErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          example: Unauthorized
+
+    EnvironmentIdRequiredResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          const: environmentId query param required
+
+    DateTime:
+      type: string
+      format: date-time
+
+    GlobalIdentifier:
+      type: object
+      required: [id, method, namespace, chainId, scopedIdentifier]
+      properties:
+        id:
+          type: string
+          format: uuid
+        method:
+          type: string
+        namespace:
+          type: [string, 'null']
+        chainId:
+          type: [string, 'null']
+        scopedIdentifier:
+          type: string
+
+    Tenant:
+      type: object
+      required: [id, name, status, type, metadata, createdAt, modifiedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        type:
+          type: string
+          enum: [admin, tenant]
+        metadata:
+          type: [object, 'null']
+          additionalProperties: true
+        globalIdentifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/GlobalIdentifier'
+        createdAt:
+          $ref: '#/components/schemas/DateTime'
+        modifiedAt:
+          $ref: '#/components/schemas/DateTime'
+
+    EndUser:
+      type: object
+      required: [id, tenantId, environmentId, status, metadata, createdAt, modifiedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        tenantId:
+          type: string
+          format: uuid
+        environmentId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [active, blocked]
+        metadata:
+          type: [object, 'null']
+          additionalProperties: true
+        globalIdentifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/GlobalIdentifier'
+        createdAt:
+          $ref: '#/components/schemas/DateTime'
+        modifiedAt:
+          $ref: '#/components/schemas/DateTime'
+
+    Environment:
+      type: object
+      required:
+        - id
+        - applicationId
+        - tenantId
+        - type
+        - hydraClientId
+        - redirect_uris
+        - post_logout_redirect_uris
+        - grant_types
+        - response_types
+        - scope
+        - token_endpoint_auth_method
+        - client_uri
+        - logo_uri
+        - allowed_cors_origins
+        - client_secret
+        - createdAt
+        - modifiedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        applicationId:
+          type: string
+          format: uuid
+        tenantId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [development, production]
+        hydraClientId:
+          type: string
+        redirect_uris:
+          type: array
+          items:
+            type: string
+            format: uri
+        post_logout_redirect_uris:
+          type: array
+          items:
+            type: string
+            format: uri
+        grant_types:
+          type: array
+          items:
+            type: string
+        response_types:
+          type: array
+          items:
+            type: string
+        scope:
+          type: string
+        token_endpoint_auth_method:
+          type: string
+        client_uri:
+          type: [string, 'null']
+          format: uri
+        logo_uri:
+          type: [string, 'null']
+          format: uri
+        allowed_cors_origins:
+          type: array
+          items:
+            type: string
+            format: uri
+        client_secret:
+          type: [string, 'null']
+        createdAt:
+          $ref: '#/components/schemas/DateTime'
+        modifiedAt:
+          $ref: '#/components/schemas/DateTime'
+
+    Application:
+      type: object
+      required: [id, tenantId, name, environments, createdAt, modifiedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        tenantId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        environments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Environment'
+        createdAt:
+          $ref: '#/components/schemas/DateTime'
+        modifiedAt:
+          $ref: '#/components/schemas/DateTime'
+
+    CreateSigninRequest:
+      type: object
+      required: [ethereumAddress]
+      properties:
+        ethereumAddress:
+          type: string
+          pattern: '^0x[0-9a-fA-F]{40}$'
+
+    CompleteSigninRequest:
+      type: object
+      required: [ethereumAddress, signature]
+      properties:
+        ethereumAddress:
+          type: string
+          pattern: '^0x[0-9a-fA-F]{40}$'
+        signature:
+          type: string
+          minLength: 1
+
+    CreateSigninResponse:
+      type: object
+      required: [message, data]
+      properties:
+        message:
+          type: string
+          const: Success
+        data:
+          type: object
+          required: [id, message]
+          properties:
+            id:
+              type: string
+              format: uuid
+            message:
+              type: string
+
+    TenantResponse:
+      type: object
+      required: [message, data]
+      properties:
+        message:
+          type: string
+          const: Success
+        data:
+          $ref: '#/components/schemas/Tenant'
+
+    TenantListResponse:
+      type: object
+      required: [message, data]
+      properties:
+        message:
+          type: string
+          const: Success
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tenant'
+
+    EndUserResponse:
+      type: object
+      required: [message, data]
+      properties:
+        message:
+          type: string
+          const: Success
+        data:
+          $ref: '#/components/schemas/EndUser'
+
+    EndUserListResponse:
+      type: object
+      required: [message, data]
+      properties:
+        message:
+          type: string
+          const: Success
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/EndUser'
+
+    ApplicationResponse:
+      type: object
+      required: [message, data]
+      properties:
+        message:
+          type: string
+          const: Success
+        data:
+          $ref: '#/components/schemas/Application'
+
+    ApplicationListResponse:
+      type: object
+      required: [message, data]
+      properties:
+        message:
+          type: string
+          const: Success
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Application'
+
+    EnvironmentResponse:
+      type: object
+      required: [message, data]
+      properties:
+        message:
+          type: string
+          const: Success
+        data:
+          $ref: '#/components/schemas/Environment'
+
+    EnvironmentListResponse:
+      type: object
+      required: [message, data]
+      properties:
+        message:
+          type: string
+          const: Success
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Environment'
+
+    UpdateTenantStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [approved, rejected]
+
+    UpdateTenantProfileRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        metadata:
+          type: object
+          additionalProperties: false
+          properties:
+            email:
+              oneOf:
+                - type: string
+                  format: email
+                - type: string
+                  const: ''
+
+    UpdateEndUserStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [active, blocked]
+
+    CreateApplicationRequest:
+      type: object
+      required: [name, redirectUris]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        redirectUris:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            format: uri
+        postLogoutRedirectUris:
+          type: array
+          default: []
+          items:
+            type: string
+            format: uri
+        grantTypes:
+          type: array
+          default: [authorization_code, refresh_token]
+          items:
+            type: string
+            enum: [authorization_code, refresh_token, client_credentials, implicit]
+        responseTypes:
+          type: array
+          default: [code]
+          items:
+            type: string
+            enum: [code, id_token, token]
+        scope:
+          type: string
+          default: openid profile email offline_access
+        tokenEndpointAuthMethod:
+          type: string
+          enum: [client_secret_basic, client_secret_post, none]
+          default: client_secret_basic
+        clientUri:
+          type: string
+          format: uri
+        logoUri:
+          type: string
+          format: uri
+        allowedCorsOrigins:
+          type: array
+          default: []
+          items:
+            type: string
+            format: uri
+
+    UpdateApplicationRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+
+    CreateEnvironmentRequest:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [development, production]
+
+    UpdateEnvironmentRequest:
+      type: object
+      properties:
+        redirect_uris:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            format: uri
+        post_logout_redirect_uris:
+          type: array
+          items:
+            type: string
+            format: uri
+        grant_types:
+          type: array
+          items:
+            type: string
+            enum: [authorization_code, refresh_token, client_credentials, implicit]
+        response_types:
+          type: array
+          items:
+            type: string
+            enum: [code, id_token, token]
+        scope:
+          type: string
+        token_endpoint_auth_method:
+          type: string
+          enum: [client_secret_basic, client_secret_post, none]
+        client_uri:
+          type: [string, 'null']
+          format: uri
+        logo_uri:
+          type: [string, 'null']
+          format: uri
+        allowed_cors_origins:
+          type: array
+          items:
+            type: string
+            format: uri
+
+    HydraInitiateLoginRequest:
+      type: object
+      required: [login_challenge]
+      properties:
+        login_challenge:
+          type: string
+          minLength: 1
+
+    HydraCompleteLoginRequest:
+      type: object
+      required: [login_challenge, ethereumAddress]
+      properties:
+        login_challenge:
+          type: string
+          minLength: 1
+        ethereumAddress:
+          type: string
+          pattern: '^0x[0-9a-fA-F]{40}$'
+
+    LoginAttempt:
+      type: object
+      required:
+        - id
+        - userId
+        - environmentId
+        - hydraChallenge
+        - hydraClientId
+        - status
+        - ipAddress
+        - userAgent
+        - redirectUrl
+        - expiresAt
+        - createdAt
+        - completedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: [string, 'null']
+          format: uuid
+        environmentId:
+          type: [string, 'null']
+          format: uuid
+        hydraChallenge:
+          type: string
+        hydraClientId:
+          type: string
+        status:
+          type: string
+          enum: [pending, success, failed]
+        ipAddress:
+          type: [string, 'null']
+        userAgent:
+          type: [string, 'null']
+        redirectUrl:
+          type: [string, 'null']
+        expiresAt:
+          $ref: '#/components/schemas/DateTime'
+        createdAt:
+          $ref: '#/components/schemas/DateTime'
+        completedAt:
+          type: [string, 'null']
+          format: date-time
+
+    HydraLoginAttemptResponse:
+      type: object
+      required: [message, data]
+      properties:
+        message:
+          type: string
+          const: Success
+        data:
+          $ref: '#/components/schemas/LoginAttempt'
+
+    HydraRedirectResponse:
+      type: object
+      required: [message, data]
+      properties:
+        message:
+          type: string
+          const: Success
+        data:
+          type: object
+          required: [redirect_to]
+          properties:
+            redirect_to:
+              type: string
+              format: uri

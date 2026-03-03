@@ -4,6 +4,7 @@
   "references": [
     { "path": "apps/meadow-api" },
     { "path": "apps/meadow-web" },
+    { "path": "apps/meadow-docs" },
     { "path": "libs/shared-types" }
   ]
 }

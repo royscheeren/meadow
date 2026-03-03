@@ -1,11 +1,11 @@
 import type { Application, Environment } from '@meadow/shared-types'
-import { useQuery } from '@tanstack/react-query'
+import { useQueries, useQuery } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 
 import { Badge } from '../../../../common/components/ui/Badge.js'
 import { useWorkspace } from '../../../../common/context/WorkspaceContext.js'
-import { queryApplications } from '../../../../common/queries/queries.js'
+import { queryApplications, queryEndUsers } from '../../../../common/queries/queries.js'
 
 export const Route = createFileRoute('/dashboard/_layout/applications/')({
   component: ApplicationsPage,
@@ -15,7 +15,22 @@ function ApplicationsPage() {
   const { data: applications, isLoading } = useQuery(queryApplications())
   const { selectedApplicationId, selectApplication } = useWorkspace()
   const [search, setSearch] = useState('')
-  const filteredApplications = applications?.filter((application) =>
+  const apps = (applications as Application[] | undefined) ?? []
+  const environments = apps.flatMap((application) => application.environments ?? [])
+  const endUserQueries = useQueries({
+    queries: environments.map((environment) => queryEndUsers(environment.id)),
+  })
+
+  const userCountByEnvironmentId: Record<string, number> = {}
+  const userLoadingByEnvironmentId: Record<string, boolean> = {}
+
+  environments.forEach((environment, index) => {
+    const query = endUserQueries[index]
+    userCountByEnvironmentId[environment.id] = query?.data?.length ?? 0
+    userLoadingByEnvironmentId[environment.id] = query?.isPending ?? false
+  })
+
+  const filteredApplications = apps.filter((application) =>
     application.name.toLowerCase().includes(search.trim().toLowerCase()),
   )
 
@@ -26,29 +41,39 @@ function ApplicationsPage() {
           <p className="text-xs font-medium uppercase tracking-[0.24em] text-primary/80">Applications</p>
           <h1 className="mt-3 text-4xl font-semibold tracking-tight text-foreground">Manage applications</h1>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Review configured clients, then open an application to work inside its own tabs and environment tree.
+            Review configured clients, registered users, and open an application to work inside its own tabs.
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-[24px] border border-border/80 bg-card/80 p-4">
             <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Total</p>
-            <p className="mt-3 text-2xl font-semibold text-foreground">{applications?.length ?? 0}</p>
+            <p className="mt-3 text-2xl font-semibold text-foreground">{apps.length}</p>
           </div>
           <div className="rounded-[24px] border border-border/80 bg-card/80 p-4">
             <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Production</p>
             <p className="mt-3 text-2xl font-semibold text-foreground">
-              {applications?.filter((application) =>
-                application.environments.some((environment) => environment.type === 'production'),
-              ).length ?? 0}
+              {
+                apps.filter((application) =>
+                  application.environments.some((environment) => environment.type === 'production'),
+                ).length
+              }
             </p>
           </div>
-          <div className="rounded-[24px] border border-border/80 bg-card/80 p-4 col-span-2 sm:col-span-1">
+          <div className="rounded-[24px] border border-border/80 bg-card/80 p-4">
             <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Development</p>
             <p className="mt-3 text-2xl font-semibold text-foreground">
-              {applications?.filter((application) =>
-                application.environments.some((environment) => environment.type === 'development'),
-              ).length ?? 0}
+              {
+                apps.filter((application) =>
+                  application.environments.some((environment) => environment.type === 'development'),
+                ).length
+              }
+            </p>
+          </div>
+          <div className="rounded-[24px] border border-border/80 bg-card/80 p-4">
+            <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Users</p>
+            <p className="mt-3 text-2xl font-semibold text-foreground">
+              {Object.values(userCountByEnvironmentId).reduce((sum, count) => sum + count, 0)}
             </p>
           </div>
         </div>
@@ -69,9 +94,6 @@ function ApplicationsPage() {
                 className="w-full rounded-2xl border border-border/80 bg-background/60 py-3 pl-10 pr-4 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/50"
               />
             </label>
-            <div className="inline-flex items-center rounded-2xl border border-border/80 bg-background/50 px-4 py-3 text-sm text-muted-foreground">
-              Filters
-            </div>
           </div>
 
           <Link
@@ -84,10 +106,10 @@ function ApplicationsPage() {
 
         {isLoading ? (
           <div className="px-6 py-12 text-sm text-muted-foreground">Loading applications…</div>
-        ) : !filteredApplications?.length ? (
+        ) : !filteredApplications.length ? (
           <div className="px-6 py-16 text-center">
             <p className="text-base text-foreground">
-              {applications?.length ? 'No applications match the current search.' : 'No applications yet.'}
+              {apps.length ? 'No applications match the current search.' : 'No applications yet.'}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
               Create the first application or change the current filter to see more results.
@@ -104,7 +126,7 @@ function ApplicationsPage() {
             <table className="min-w-full text-sm">
               <thead className="bg-background/35">
                 <tr>
-                  {['Application', 'Environments', 'Coverage', 'Updated', 'Open'].map((column) => (
+                  {['Application', 'Environments', 'Users', 'Coverage', 'Updated', 'Open'].map((column) => (
                     <th
                       key={column}
                       className="px-5 py-4 text-left text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground"
@@ -115,37 +137,54 @@ function ApplicationsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/80">
-                {(filteredApplications as Application[]).map((app) => (
-                  <tr key={app.id} className="transition-colors hover:bg-background/25">
-                    <td className="px-5 py-4">
-                      <p className="font-medium text-foreground">{app.name}</p>
-                      <p className="mt-1 font-mono text-xs text-muted-foreground">{app.id.slice(0, 8)}&hellip;</p>
-                    </td>
-                    <td className="px-5 py-4">
-                      <div className="flex flex-wrap gap-2">
-                        {app.environments?.map((env: Environment) => (
-                          <Badge key={env.id} variant={env.type}>
-                            {env.type}
-                          </Badge>
-                        ))}
-                      </div>
-                    </td>
-                    <td className="px-5 py-4 text-muted-foreground">
-                      {app.environments.length > 1 ? 'Multi-environment' : 'Single environment'}
-                    </td>
-                    <td className="px-5 py-4 text-muted-foreground">{new Date(app.modifiedAt).toLocaleDateString()}</td>
-                    <td className="px-5 py-4">
-                      <Link
-                        to="/dashboard/applications/$id"
-                        params={{ id: app.id }}
-                        onClick={() => selectApplication(app.id)}
-                        className="inline-flex items-center rounded-xl border border-border/80 bg-background/50 px-3 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
-                      >
-                        {app.id === selectedApplicationId ? 'Open current app' : 'Open app'}
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
+                {filteredApplications.map((application) => {
+                  const usersLoading = application.environments.some(
+                    (environment) => userLoadingByEnvironmentId[environment.id],
+                  )
+                  const registeredUsers = application.environments.reduce(
+                    (sum, environment) => sum + (userCountByEnvironmentId[environment.id] ?? 0),
+                    0,
+                  )
+
+                  return (
+                    <tr key={application.id} className="transition-colors hover:bg-background/25">
+                      <td className="px-5 py-4">
+                        <p className="font-medium text-foreground">{application.name}</p>
+                        <p className="mt-1 font-mono text-xs text-muted-foreground">
+                          {application.id.slice(0, 8)}&hellip;
+                        </p>
+                      </td>
+                      <td className="px-5 py-4">
+                        <div className="flex flex-wrap gap-2">
+                          {application.environments.map((environment: Environment) => (
+                            <Badge key={environment.id} variant={environment.type}>
+                              {environment.type}
+                            </Badge>
+                          ))}
+                        </div>
+                      </td>
+                      <td className="px-5 py-4 text-muted-foreground">
+                        {usersLoading ? 'Loading…' : registeredUsers.toLocaleString()}
+                      </td>
+                      <td className="px-5 py-4 text-muted-foreground">
+                        {application.environments.length > 1 ? 'Multi-environment' : 'Single environment'}
+                      </td>
+                      <td className="px-5 py-4 text-muted-foreground">
+                        {new Date(application.modifiedAt).toLocaleDateString()}
+                      </td>
+                      <td className="px-5 py-4">
+                        <Link
+                          to="/dashboard/applications/$id"
+                          params={{ id: application.id }}
+                          onClick={() => selectApplication(application.id)}
+                          className="inline-flex items-center rounded-xl border border-border/80 bg-background/50 px-3 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                        >
+                          {application.id === selectedApplicationId ? 'Open current app' : 'Open app'}
+                        </Link>
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>

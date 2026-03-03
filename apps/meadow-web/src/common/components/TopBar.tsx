@@ -139,8 +139,9 @@ export function TopBar({ brand, navLinks, extra }: TopBarProps) {
   const { applications, selectedApplicationId, selectedEnvironmentId, selectApplication, selectEnvironment } =
     useWorkspace()
 
-  const pathApplicationId = pathname.match(/^\/dashboard\/applications\/([^/]+)$/)?.[1] ?? null
-  const isApplicationContext = Boolean(pathApplicationId) || pathname.startsWith('/dashboard/users')
+  const pathApplicationId =
+    pathname.match(/^\/dashboard\/applications\/(?!new\/?$)([^/]+)(?:\/users)?\/?$/)?.[1] ?? null
+  const isApplicationContext = Boolean(pathApplicationId)
   const effectiveApplicationId = pathApplicationId ?? selectedApplicationId
   const selectedApp = applications.find((application) => application.id === effectiveApplicationId)
   const selectedEnv =

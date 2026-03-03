@@ -25,7 +25,7 @@ function AccountPage() {
   if (!session) return null
 
   return (
-    <div className="max-w-lg space-y-6">
+    <div className="w-full max-w-lg mx-auto space-y-6">
       <h1 className="text-2xl font-semibold text-foreground">Account</h1>
 
       <div className="rounded-lg border border-border bg-card p-6 space-y-4 text-sm">

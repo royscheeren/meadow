@@ -36,17 +36,16 @@ function DashboardLayout() {
   const { session } = useSession()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const { selectedApplicationId } = useWorkspace()
-  const routeApplicationId = pathname.match(/^\/dashboard\/applications\/([^/]+)$/)?.[1] ?? null
+  const routeApplicationId =
+    pathname.match(/^\/dashboard\/applications\/(?!new\/?$)([^/]+)(?:\/users)?\/?$/)?.[1] ?? null
   const activeApplicationId = routeApplicationId ?? selectedApplicationId
-  const isApplicationContext =
-    Boolean(activeApplicationId) &&
-    (pathname.startsWith('/dashboard/applications/') || pathname.startsWith('/dashboard/users'))
+  const isApplicationContext = Boolean(routeApplicationId)
 
   const navLinks =
     isApplicationContext && activeApplicationId
       ? [
           { to: `/dashboard/applications/${activeApplicationId}`, label: 'Overview', exact: true },
-          { to: '/dashboard/users', label: 'Users', exact: true },
+          { to: `/dashboard/applications/${activeApplicationId}/users`, label: 'Users', exact: true },
         ]
       : [
           { to: '/dashboard/applications', label: 'Applications' },
@@ -57,7 +56,7 @@ function DashboardLayout() {
     <div className="flex h-screen flex-col bg-background">
       <WorkspaceSync />
       {session?.status === 'pending' && (
-        <div className="bg-yellow-500/20 text-yellow-300 border-b border-yellow-500/30 text-center text-sm font-medium py-2 px-4">
+        <div className="border-b border-yellow-500/30 bg-yellow-500/20 px-4 py-2 text-center text-sm font-medium text-yellow-300">
           Your account is pending approval by an administrator.
         </div>
       )}

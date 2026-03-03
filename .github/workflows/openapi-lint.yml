@@ -1,0 +1,39 @@
+name: OpenAPI Lint
+
+on:
+  pull_request:
+    paths:
+      - 'apps/meadow-docs/**'
+      - '.github/workflows/openapi-lint.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'nx.json'
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/meadow-docs/**'
+      - '.github/workflows/openapi-lint.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'nx.json'
+
+jobs:
+  openapi-lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint OpenAPI spec
+        run: NX_DAEMON=false NX_ISOLATE_PLUGINS=false npx nx run meadow-docs:openapi-lint
