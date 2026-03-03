@@ -1,10 +1,22 @@
+import { createRequire } from 'node:module'
 import pino, { LoggerOptions } from 'pino'
+
+const require = createRequire(import.meta.url)
 
 const pinoOptions: LoggerOptions = {
   level: process.env.LOG_LEVEL || 'info',
 }
 
-if (process.env.NODE_ENV !== 'production' && process.env.NODE_ENV !== 'test') {
+const hasPinoPretty = (() => {
+  try {
+    require.resolve('pino-pretty')
+    return true
+  } catch {
+    return false
+  }
+})()
+
+if (process.env.NODE_ENV !== 'production' && process.env.NODE_ENV !== 'test' && hasPinoPretty) {
   pinoOptions.transport = {
     target: 'pino-pretty',
     options: {

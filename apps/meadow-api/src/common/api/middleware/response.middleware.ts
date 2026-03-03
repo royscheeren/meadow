@@ -1,5 +1,5 @@
 import { createMiddleware } from 'hono/factory'
-import camelcaseKeys from 'camelcase-keys'
+import { camelize } from '../../utils'
 
 export const responseMiddleware = createMiddleware(async (c, next) => {
   await next()
@@ -8,7 +8,7 @@ export const responseMiddleware = createMiddleware(async (c, next) => {
   if (!contentType?.includes('application/json')) return
 
   const body = await c.res.json()
-  const camelBody = camelcaseKeys(body, { deep: true })
+  const camelBody = camelize(body)
 
   c.res = new Response(JSON.stringify(camelBody), {
     status: c.res.status,
