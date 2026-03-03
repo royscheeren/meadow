@@ -1,35 +1,54 @@
-import { useState } from 'react'
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useForm } from 'react-hook-form'
 import type { Environment } from '@meadow/shared-types'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useEffect, useState } from 'react'
+import { useForm } from 'react-hook-form'
 
-import { deleteApplication, fetchApplicationById, updateApplication } from '../../../../common/api/applications/index.js'
-import { createEnvironment, updateEnvironment, type UpdateEnvironmentInput } from '../../../../common/api/environments/index.js'
-import { Button } from '../../../../common/components/ui/Button.js'
+import {
+  deleteApplication,
+  fetchApplicationById,
+  updateApplication,
+} from '../../../../common/api/applications/index.js'
+import {
+  createEnvironment,
+  updateEnvironment,
+  type UpdateEnvironmentInput,
+} from '../../../../common/api/environments/index.js'
 import { Badge } from '../../../../common/components/ui/Badge.js'
+import { Button } from '../../../../common/components/ui/Button.js'
+import { FieldGroup } from '../../../../common/components/ui/FieldGroup.js'
 import { Input, Textarea } from '../../../../common/components/ui/Input.js'
 import { Select } from '../../../../common/components/ui/Select.js'
-import { FieldGroup } from '../../../../common/components/ui/FieldGroup.js'
 import { GRANT_TYPE_OPTIONS, RESPONSE_TYPE_OPTIONS } from '../../../../common/constants/oidc.js'
+import { useWorkspace } from '../../../../common/context/WorkspaceContext.js'
 
 export const Route = createFileRoute('/dashboard/_layout/applications/$id')({
   component: ApplicationDetailPage,
 })
 
 const toLines = (s: string) =>
-  s.split('\n').map(l => l.trim()).filter(Boolean)
+  s
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
 
 function ApplicationDetailPage() {
   const { id } = Route.useParams()
   const navigate = useNavigate()
   const qc = useQueryClient()
   const [isEditing, setIsEditing] = useState(false)
+  const { selectedApplicationId, selectApplication } = useWorkspace()
 
   const { data: application, isLoading } = useQuery({
     queryKey: ['applications', id],
     queryFn: () => fetchApplicationById(id),
   })
+
+  useEffect(() => {
+    if (selectedApplicationId !== id) {
+      selectApplication(id)
+    }
+  }, [id, selectedApplicationId, selectApplication])
 
   const deleteMutation = useMutation({
     mutationFn: () => deleteApplication(id),
@@ -61,17 +80,15 @@ function ApplicationDetailPage() {
           <h1 className="text-2xl font-semibold text-foreground">{application.name}</h1>
         )}
         <div className="flex gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setIsEditing(prev => !prev)}
-          >
+          <Button variant="ghost" size="sm" onClick={() => setIsEditing((prev) => !prev)}>
             {isEditing ? 'Done' : 'Edit'}
           </Button>
           <Button
             variant="destructive"
             size="sm"
-            onClick={() => { if (confirm('Delete this application?')) deleteMutation.mutate() }}
+            onClick={() => {
+              if (confirm('Delete this application?')) deleteMutation.mutate()
+            }}
           >
             Delete
           </Button>
@@ -83,11 +100,7 @@ function ApplicationDetailPage() {
         <div className="flex items-center justify-between pb-2 border-b border-border">
           <h2 className="text-lg font-medium text-foreground">Environments</h2>
           {!hasProd && (
-            <Button
-              size="sm"
-              onClick={() => addProdMutation.mutate()}
-              disabled={addProdMutation.isPending}
-            >
+            <Button size="sm" onClick={() => addProdMutation.mutate()} disabled={addProdMutation.isPending}>
               {addProdMutation.isPending ? 'Adding...' : 'Add Production'}
             </Button>
           )}
@@ -121,11 +134,7 @@ function EditableName({ appId, currentName }: { appId: string; currentName: stri
 
   return (
     <div className="flex items-center gap-2">
-      <Input
-        value={name}
-        onChange={e => setName(e.target.value)}
-        className="text-2xl font-semibold h-10"
-      />
+      <Input value={name} onChange={(e) => setName(e.target.value)} className="text-2xl font-semibold h-10" />
       <Button
         size="sm"
         disabled={mutation.isPending || name === currentName || !name.trim()}
@@ -205,7 +214,7 @@ function EnvironmentEditCard({ appId, env }: { appId: string; env: Environment }
     },
   })
 
-  const onSubmit = handleSubmit(data => {
+  const onSubmit = handleSubmit((data) => {
     mutation.mutate({
       redirect_uris: toLines(data.redirectUris),
       post_logout_redirect_uris: toLines(data.postLogoutRedirectUris),
@@ -224,9 +233,7 @@ function EnvironmentEditCard({ appId, env }: { appId: string; env: Environment }
 
   const toggleArrayValue = (field: 'grantTypes' | 'responseTypes', value: string) => {
     const current = field === 'grantTypes' ? grantTypes : responseTypes
-    const next = current.includes(value)
-      ? current.filter(v => v !== value)
-      : [...current, value]
+    const next = current.includes(value) ? current.filter((v) => v !== value) : [...current, value]
     setValue(field, next)
   }
 
@@ -270,7 +277,7 @@ function EnvironmentEditCard({ appId, env }: { appId: string; env: Environment }
 
       <FieldGroup label="Grant Types">
         <div className="flex flex-wrap gap-2 mt-1">
-          {GRANT_TYPE_OPTIONS.map(opt => {
+          {GRANT_TYPE_OPTIONS.map((opt) => {
             const active = grantTypes.includes(opt.value)
             return (
               <button
@@ -292,7 +299,7 @@ function EnvironmentEditCard({ appId, env }: { appId: string; env: Environment }
 
       <FieldGroup label="Response Types">
         <div className="flex flex-wrap gap-2 mt-1">
-          {RESPONSE_TYPE_OPTIONS.map(opt => {
+          {RESPONSE_TYPE_OPTIONS.map((opt) => {
             const active = responseTypes.includes(opt.value)
             return (
               <button
@@ -341,9 +348,7 @@ function EnvironmentEditCard({ appId, env }: { appId: string; env: Environment }
         />
       </FieldGroup>
 
-      {mutation.isError && (
-        <p className="text-sm text-destructive">{(mutation.error as Error).message}</p>
-      )}
+      {mutation.isError && <p className="text-sm text-destructive">{(mutation.error as Error).message}</p>}
     </form>
   )
 }
