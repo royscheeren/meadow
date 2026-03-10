@@ -22,6 +22,13 @@
       "when": 1773139581911,
       "tag": "0002_smart_kingpin",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1773139581912,
+      "tag": "0003_silent_hopper",
+      "breakpoints": true
     }
   ]
 }

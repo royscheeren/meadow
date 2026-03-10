@@ -25,6 +25,13 @@ export const HYDRA_CONSENT_CHALLENGE_MISSING_ERROR = 'Consent challenge is requi
 export const LOGIN_ATTEMPT_NOT_FOUND_ERROR = 'Login attempt not found'
 export const INSERT_LOGIN_ATTEMPT_ERROR = 'Failed to insert login attempt'
 
+// Service auth errors
+export const SERVICE_API_KEY_MISSING_ERROR = 'Service API key is required'
+export const SERVICE_API_KEY_INVALID_ERROR = 'Service API key is invalid'
+export const SERVICE_API_KEY_EXPIRED_ERROR = 'Service API key has expired'
+export const SERVICE_API_KEY_REVOKED_ERROR = 'Service API key is revoked'
+export const SERVICE_FORBIDDEN_ERROR = 'Service is not allowed to perform this action'
+
 // Generic
 export const NO_DATA_RETURNED = 'No data returned'
 export const INTERNAL_SERVER_ERROR = 'Internal server error'

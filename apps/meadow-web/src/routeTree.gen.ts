@@ -14,6 +14,7 @@ import { Route as DashboardLayoutRouteImport } from './routes/dashboard/_layout'
 import { Route as AdminLayoutRouteImport } from './routes/admin/_layout'
 import { Route as DashboardLayoutIndexRouteImport } from './routes/dashboard/_layout/index'
 import { Route as AdminLayoutIndexRouteImport } from './routes/admin/_layout/index'
+import { Route as AdminLayoutAccessRouteImport } from './routes/admin/_layout/access'
 import { Route as DashboardLayoutApplicationsIndexRouteImport } from './routes/dashboard/_layout/applications/index'
 import { Route as DashboardLayoutAccountIndexRouteImport } from './routes/dashboard/_layout/account/index'
 import { Route as AdminLayoutTenantsIndexRouteImport } from './routes/admin/_layout/tenants/index'
@@ -45,6 +46,11 @@ const DashboardLayoutIndexRoute = DashboardLayoutIndexRouteImport.update({
 const AdminLayoutIndexRoute = AdminLayoutIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminLayoutRoute,
+} as any)
+const AdminLayoutAccessRoute = AdminLayoutAccessRouteImport.update({
+  id: '/access',
+  path: '/access',
   getParentRoute: () => AdminLayoutRoute,
 } as any)
 const DashboardLayoutApplicationsIndexRoute =
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminLayoutRouteWithChildren
   '/dashboard': typeof DashboardLayoutRouteWithChildren
+  '/admin/access': typeof AdminLayoutAccessRoute
   '/admin/': typeof AdminLayoutIndexRoute
   '/dashboard/': typeof DashboardLayoutIndexRoute
   '/dashboard/applications/$id': typeof DashboardLayoutApplicationsIdRouteWithChildren
@@ -105,6 +112,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin/access': typeof AdminLayoutAccessRoute
   '/admin': typeof AdminLayoutIndexRoute
   '/dashboard': typeof DashboardLayoutIndexRoute
   '/dashboard/applications/new': typeof DashboardLayoutApplicationsNewRoute
@@ -119,6 +127,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin/_layout': typeof AdminLayoutRouteWithChildren
   '/dashboard/_layout': typeof DashboardLayoutRouteWithChildren
+  '/admin/_layout/access': typeof AdminLayoutAccessRoute
   '/admin/_layout/': typeof AdminLayoutIndexRoute
   '/dashboard/_layout/': typeof DashboardLayoutIndexRoute
   '/dashboard/_layout/applications/$id': typeof DashboardLayoutApplicationsIdRouteWithChildren
@@ -135,6 +144,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/dashboard'
+    | '/admin/access'
     | '/admin/'
     | '/dashboard/'
     | '/dashboard/applications/$id'
@@ -147,6 +157,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin/access'
     | '/admin'
     | '/dashboard'
     | '/dashboard/applications/new'
@@ -160,6 +171,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin/_layout'
     | '/dashboard/_layout'
+    | '/admin/_layout/access'
     | '/admin/_layout/'
     | '/dashboard/_layout/'
     | '/dashboard/_layout/applications/$id'
@@ -212,6 +224,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminLayoutIndexRouteImport
+      parentRoute: typeof AdminLayoutRoute
+    }
+    '/admin/_layout/access': {
+      id: '/admin/_layout/access'
+      path: '/access'
+      fullPath: '/admin/access'
+      preLoaderRoute: typeof AdminLayoutAccessRouteImport
       parentRoute: typeof AdminLayoutRoute
     }
     '/dashboard/_layout/applications/': {
@@ -267,11 +286,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminLayoutRouteChildren {
+  AdminLayoutAccessRoute: typeof AdminLayoutAccessRoute
   AdminLayoutIndexRoute: typeof AdminLayoutIndexRoute
   AdminLayoutTenantsIndexRoute: typeof AdminLayoutTenantsIndexRoute
 }
 
 const AdminLayoutRouteChildren: AdminLayoutRouteChildren = {
+  AdminLayoutAccessRoute: AdminLayoutAccessRoute,
   AdminLayoutIndexRoute: AdminLayoutIndexRoute,
   AdminLayoutTenantsIndexRoute: AdminLayoutTenantsIndexRoute,
 }

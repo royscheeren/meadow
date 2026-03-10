@@ -26,6 +26,21 @@ import {
   getEnvironmentByAppAndType,
   deleteEnvironment,
 } from './environment.js'
+import {
+  getServiceApiKeyByPrefix,
+  getServiceApiKeyById,
+  getServiceApiKeys,
+  insertServiceApiKey,
+  updateServiceApiKeyById,
+} from './serviceApiKey.js'
+import {
+  deleteTenantEntitlementById,
+  getTenantEntitlementById,
+  getTenantEntitlements,
+  getTenantEntitlementsByService,
+  insertTenantEntitlement,
+  updateTenantEntitlementById,
+} from './tenantEntitlement.js'
 
 export type DatabaseQueries = {
   getTenantById: (db: DatabaseConnection) => ReturnType<typeof getTenantById>
@@ -61,4 +76,15 @@ export type DatabaseQueries = {
   getAllEnvironmentUsers: (db: DatabaseConnection) => ReturnType<typeof getAllEnvironmentUsers>
   getEnvironmentUserById: (db: DatabaseConnection) => ReturnType<typeof getEnvironmentUserById>
   updateEnvironmentUser: (db: DatabaseConnection) => ReturnType<typeof updateEnvironmentUser>
+  getServiceApiKeyByPrefix: (db: DatabaseConnection) => ReturnType<typeof getServiceApiKeyByPrefix>
+  getServiceApiKeyById: (db: DatabaseConnection) => ReturnType<typeof getServiceApiKeyById>
+  insertServiceApiKey: (db: DatabaseConnection) => ReturnType<typeof insertServiceApiKey>
+  updateServiceApiKeyById: (db: DatabaseConnection) => ReturnType<typeof updateServiceApiKeyById>
+  getServiceApiKeys: (db: DatabaseConnection) => ReturnType<typeof getServiceApiKeys>
+  getTenantEntitlements: (db: DatabaseConnection) => ReturnType<typeof getTenantEntitlements>
+  getTenantEntitlementById: (db: DatabaseConnection) => ReturnType<typeof getTenantEntitlementById>
+  getTenantEntitlementsByService: (db: DatabaseConnection) => ReturnType<typeof getTenantEntitlementsByService>
+  insertTenantEntitlement: (db: DatabaseConnection) => ReturnType<typeof insertTenantEntitlement>
+  updateTenantEntitlementById: (db: DatabaseConnection) => ReturnType<typeof updateTenantEntitlementById>
+  deleteTenantEntitlementById: (db: DatabaseConnection) => ReturnType<typeof deleteTenantEntitlementById>
 }

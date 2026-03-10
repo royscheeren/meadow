@@ -13,6 +13,15 @@ import {
   getEnvironmentByAppAndType,
   deleteEnvironment,
 } from './environment.js'
+import { getServiceApiKeyById, getServiceApiKeyByPrefix, getServiceApiKeys, insertServiceApiKey, updateServiceApiKeyById } from './serviceApiKey.js'
+import {
+  deleteTenantEntitlementById,
+  getTenantEntitlementById,
+  getTenantEntitlements,
+  getTenantEntitlementsByService,
+  insertTenantEntitlement,
+  updateTenantEntitlementById,
+} from './tenantEntitlement.js'
 import { DatabaseQueries } from './queries.types.js'
 
 export const queries: DatabaseQueries = {
@@ -49,4 +58,15 @@ export const queries: DatabaseQueries = {
   getAllEnvironmentUsers,
   getEnvironmentUserById,
   updateEnvironmentUser,
+  getServiceApiKeyByPrefix,
+  getServiceApiKeyById,
+  insertServiceApiKey,
+  updateServiceApiKeyById,
+  getServiceApiKeys,
+  getTenantEntitlements,
+  getTenantEntitlementById,
+  getTenantEntitlementsByService,
+  insertTenantEntitlement,
+  updateTenantEntitlementById,
+  deleteTenantEntitlementById,
 }

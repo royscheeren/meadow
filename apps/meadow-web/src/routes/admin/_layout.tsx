@@ -11,6 +11,7 @@ export const Route = createFileRoute('/admin/_layout')({
 const navLinks = [
   { to: '/admin', label: 'Overview', exact: true },
   { to: '/admin/tenants', label: 'Tenants' },
+  { to: '/admin/access', label: 'Access' },
 ]
 
 function AdminLayout() {

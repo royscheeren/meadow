@@ -25,6 +25,10 @@ export const endUserStatusEnum = pgEnum('end_user_status', ['active', 'blocked']
 export const signinRequestStatusEnum = pgEnum('signin_request_status', ['pending', 'completed', 'expired'])
 export const loginAttemptStatusEnum = pgEnum('login_attempt_status', ['pending', 'success', 'failed'])
 export const environmentTypeEnum = pgEnum('environment_type', ['development', 'production'])
+export const internalServiceNameEnum = pgEnum('internal_service_name', ['harbour', 'gatehouse', 'wallet'])
+export const serviceApiKeyStatusEnum = pgEnum('service_api_key_status', ['active', 'rotating', 'revoked'])
+export const entitlementEffectEnum = pgEnum('entitlement_effect', ['allow', 'deny'])
+export const entitlementStatusEnum = pgEnum('entitlement_status', ['active', 'inactive'])
 
 export const tenants = pgTable('tenants', {
   id: uuid().primaryKey().defaultRandom(),
@@ -95,6 +99,27 @@ export const signinRequests = pgTable(
   (table) => [index('signin_requests_ethereum_address_idx').on(table.ethereumAddress)],
 )
 
+export const serviceApiKeys = pgTable(
+  'service_api_keys',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    serviceName: internalServiceNameEnum('service_name').notNull(),
+    environment: text('environment').notNull(),
+    keyPrefix: text('key_prefix').notNull().unique(),
+    secretHash: text('secret_hash').notNull(),
+    status: serviceApiKeyStatusEnum('status').notNull().default('active'),
+    expiresAt: timestamp('expires_at'),
+    lastUsedAt: timestamp('last_used_at'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    rotatedAt: timestamp('rotated_at'),
+    metadata: jsonb('metadata'),
+  },
+  (table) => [
+    index('service_api_keys_service_name_idx').on(table.serviceName),
+    index('service_api_keys_status_idx').on(table.status),
+  ],
+)
+
 export const applications = pgTable(
   'applications',
   {
@@ -142,6 +167,30 @@ export const environments = pgTable(
       using: tenantScopedUsing(table.tenantId),
       withCheck: tenantScopedWithCheck(table.tenantId),
     }),
+  ],
+)
+
+export const tenantEntitlements = pgTable(
+  'tenant_entitlements',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    serviceName: internalServiceNameEnum('service_name').notNull(),
+    productCode: text('product_code').notNull(),
+    action: text('action'),
+    effect: entitlementEffectEnum('effect').notNull().default('allow'),
+    status: entitlementStatusEnum('status').notNull().default('active'),
+    startsAt: timestamp('starts_at'),
+    expiresAt: timestamp('expires_at'),
+    metadata: jsonb('metadata'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    modifiedAt: timestamp('modified_at').defaultNow().notNull(),
+  },
+  (table) => [
+    index('tenant_entitlements_tenant_id_idx').on(table.tenantId),
+    index('tenant_entitlements_service_name_idx').on(table.serviceName),
   ],
 )
 
@@ -198,6 +247,7 @@ export const tenantsRelations = relations(tenants, ({ many }) => ({
   applications: many(applications),
   environments: many(environments),
   globalIdentifiers: many(globalIdentifiers),
+  tenantEntitlements: many(tenantEntitlements),
   users: many(users),
 }))
 
@@ -226,6 +276,10 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   environment: one(environments, { fields: [users.environmentId], references: [environments.id] }),
   globalIdentifiers: many(globalIdentifiers),
   loginAttempts: many(loginAttempts),
+}))
+
+export const tenantEntitlementsRelations = relations(tenantEntitlements, ({ one }) => ({
+  tenant: one(tenants, { fields: [tenantEntitlements.tenantId], references: [tenants.id] }),
 }))
 
 export const loginAttemptsRelations = relations(loginAttempts, ({ one }) => ({
