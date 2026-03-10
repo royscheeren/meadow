@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm'
 import { NodePgDatabase, drizzle } from 'drizzle-orm/node-postgres'
 
-import * as schema from './schema.js'
+import * as schema from './schema'
 
 export type DatabaseConnection = NodePgDatabase<typeof schema>
 

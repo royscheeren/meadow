@@ -1,7 +1,7 @@
 import { redirect } from '@tanstack/react-router'
 import type { QueryClient } from '@tanstack/react-query'
 
-import { queryCurrentTenant } from '../queries/queries.js'
+import { queryCurrentTenant } from '../queries/queries'
 
 export const requireAdmin = async ({ context }: { context: { queryClient: QueryClient } }) => {
   try {

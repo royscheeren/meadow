@@ -3,10 +3,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 
-import { fetchApplicationById } from '../../../../../common/api/applications/index.js'
-import { fetchEndUsers, updateEndUserStatus } from '../../../../../common/api/users/index.js'
-import { Badge } from '../../../../../common/components/ui/Badge.js'
-import { useWorkspace } from '../../../../../common/context/WorkspaceContext.js'
+import { fetchApplicationById } from '../../../../../common/api/applications/index'
+import { fetchEndUsers, updateEndUserStatus } from '../../../../../common/api/users/index'
+import { Badge } from '../../../../../common/components/ui/Badge'
+import { useWorkspace } from '../../../../../common/context/WorkspaceContext'
 
 export const Route = createFileRoute('/dashboard/_layout/applications/$id/users')({
   component: UsersTab,

@@ -1,8 +1,8 @@
-import type { DatabaseConnection } from '../database/database.js'
-import type { DatabaseQueries } from '../database/queries/queries.types.js'
-import type { HydraAdmin } from '../hydra/client.js'
-import type { PinoLogger } from '../logging/logger.js'
-import type { InternalServiceName } from '../types/service.js'
+import type { DatabaseConnection } from '../database/database'
+import type { DatabaseQueries } from '../database/queries/queries.types'
+import type { HydraAdmin } from '../hydra/client'
+import type { PinoLogger } from '../logging/logger'
+import type { InternalServiceName } from '../types/service'
 
 export type Env = {
   Variables: {

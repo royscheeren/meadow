@@ -5,7 +5,7 @@ import {
   hashServiceApiKeySecret,
   parseServiceApiKey,
   verifyServiceApiKeySecret,
-} from './serviceApiKey.js'
+} from './serviceApiKey'
 
 describe('serviceApiKey crypto helpers', () => {
   it('parses valid service keys into prefix and secret', () => {

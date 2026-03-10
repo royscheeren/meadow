@@ -4,9 +4,9 @@ import { z } from 'zod'
 import type { Tenant, ProfileFieldConfig } from '@meadow/shared-types'
 import { tenantProfileFields, buildProfileFormSchema } from '@meadow/shared-types'
 
-import { Button } from './ui/Button.js'
-import { Input, Textarea } from './ui/Input.js'
-import { FieldGroup } from './ui/FieldGroup.js'
+import { Button } from './ui/Button'
+import { Input, Textarea } from './ui/Input'
+import { FieldGroup } from './ui/FieldGroup'
 
 const formSchema = buildProfileFormSchema(tenantProfileFields)
 type FormValues = z.infer<typeof formSchema>

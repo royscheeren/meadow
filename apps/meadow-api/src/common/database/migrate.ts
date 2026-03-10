@@ -1,6 +1,6 @@
 import { migrate } from 'drizzle-orm/node-postgres/migrator'
 
-import { createDatabaseConnection } from './database.js'
+import { createDatabaseConnection } from './database'
 
 const runMigration = async () => {
   const connectionString = process.env.DATABASE_URL

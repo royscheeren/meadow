@@ -2,11 +2,11 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, Outlet, createFileRoute, useRouterState } from '@tanstack/react-router'
 import { useEffect } from 'react'
 
-import { TopBar } from '../../common/components/TopBar.js'
-import { useSession } from '../../common/context/SessionContext.js'
-import { WorkspaceProvider, useWorkspace } from '../../common/context/WorkspaceContext.js'
-import { requireAuth } from '../../common/guards/auth.guard.js'
-import { queryApplications } from '../../common/queries/queries.js'
+import { TopBar } from '../../common/components/TopBar'
+import { useSession } from '../../common/context/SessionContext'
+import { WorkspaceProvider, useWorkspace } from '../../common/context/WorkspaceContext'
+import { requireAuth } from '../../common/guards/auth.guard'
+import { queryApplications } from '../../common/queries/queries'
 
 export const Route = createFileRoute('/dashboard/_layout')({
   beforeLoad: requireAuth,

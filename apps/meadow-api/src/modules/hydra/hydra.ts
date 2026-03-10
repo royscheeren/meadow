@@ -1,11 +1,11 @@
 import { Data, Effect, pipe } from 'effect'
 
-import { DatabaseConnection } from '../../common/database/database.js'
-import { DatabaseQueries } from '../../common/database/queries/queries.types.js'
-import { HydraAdmin } from '../../common/hydra/client.js'
-import * as oidc from '../../common/hydra/oidc.js'
-import { PinoLogger } from '../../common/logging/logger.js'
-import type { CompleteLoginInput, ConsentInput, InitiateLoginInput } from './hydra.validation.js'
+import { DatabaseConnection } from '../../common/database/database'
+import { DatabaseQueries } from '../../common/database/queries/queries.types'
+import { HydraAdmin } from '../../common/hydra/client'
+import * as oidc from '../../common/hydra/oidc'
+import { PinoLogger } from '../../common/logging/logger'
+import type { CompleteLoginInput, ConsentInput, InitiateLoginInput } from './hydra.validation'
 
 export class HydraError extends Data.TaggedError('HydraError')<{ message: string }> {}
 

@@ -2,15 +2,15 @@ import { zValidator } from '@hono/zod-validator'
 import { Effect } from 'effect'
 import { Hono } from 'hono'
 
-import { Env } from '../common/api/context.js'
-import { databaseMiddleware } from '../common/api/middleware/database.middleware.js'
-import { hydraMiddleware } from '../common/api/middleware/hydra.middleware.js'
-import { loggerContextMiddleware } from '../common/api/middleware/logger.middleware.js'
-import { pinoHttpMiddleware } from '../common/api/middleware/http.middleware.js'
-import { createDatabaseConnection } from '../common/database/database.js'
-import { queries } from '../common/database/queries/queries.js'
-import { env } from '../common/config/env.js'
-import { ERROR, SUCCESS } from '../common/constants/http.js'
+import { Env } from '../common/api/context'
+import { databaseMiddleware } from '../common/api/middleware/database.middleware'
+import { hydraMiddleware } from '../common/api/middleware/hydra.middleware'
+import { loggerContextMiddleware } from '../common/api/middleware/logger.middleware'
+import { pinoHttpMiddleware } from '../common/api/middleware/http.middleware'
+import { createDatabaseConnection } from '../common/database/database'
+import { queries } from '../common/database/queries/queries'
+import { env } from '../common/config/env'
+import { ERROR, SUCCESS } from '../common/constants/http'
 import {
   initiateLogin,
   completeLogin,
@@ -18,7 +18,7 @@ import {
   initiateLoginSchema,
   completeLoginSchema,
   consentSchema,
-} from '../modules/hydra/index.js'
+} from '../modules/hydra/index'
 
 const db = createDatabaseConnection(env.DATABASE_URL)
 

@@ -2,12 +2,12 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
-import { createApplication, type CreateApplicationInput } from '../../../../common/api/applications/index.js'
-import { Button } from '../../../../common/components/ui/Button.js'
-import { Input, Textarea } from '../../../../common/components/ui/Input.js'
-import { Select } from '../../../../common/components/ui/Select.js'
-import { FieldGroup } from '../../../../common/components/ui/FieldGroup.js'
-import { GRANT_TYPE_OPTIONS, RESPONSE_TYPE_OPTIONS } from '../../../../common/constants/oidc.js'
+import { createApplication, type CreateApplicationInput } from '../../../../common/api/applications/index'
+import { Button } from '../../../../common/components/ui/Button'
+import { Input, Textarea } from '../../../../common/components/ui/Input'
+import { Select } from '../../../../common/components/ui/Select'
+import { FieldGroup } from '../../../../common/components/ui/FieldGroup'
+import { GRANT_TYPE_OPTIONS, RESPONSE_TYPE_OPTIONS } from '../../../../common/constants/oidc'
 
 export const Route = createFileRoute('/dashboard/_layout/applications/new')({
   component: NewApplicationPage,

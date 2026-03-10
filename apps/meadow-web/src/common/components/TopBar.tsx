@@ -2,11 +2,11 @@ import type { Environment } from '@meadow/shared-types'
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 
-import { useSession } from '../context/SessionContext.js'
-import { useWorkspace } from '../context/WorkspaceContext.js'
-import { cn } from '../utils/cn.js'
-import { Avatar } from './ui/Avatar.js'
-import { Badge } from './ui/Badge.js'
+import { useSession } from '../context/SessionContext'
+import { useWorkspace } from '../context/WorkspaceContext'
+import { cn } from '../utils/cn'
+import { Avatar } from './ui/Avatar'
+import { Badge } from './ui/Badge'
 
 type NavLink = { to?: string; label: string; exact?: boolean; disabled?: boolean }
 

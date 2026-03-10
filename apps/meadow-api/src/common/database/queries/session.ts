@@ -1,7 +1,7 @@
 import { eq, lt } from 'drizzle-orm'
 
-import { DatabaseConnection } from '../database.js'
-import { sessions } from '../schema.js'
+import { DatabaseConnection } from '../database'
+import { sessions } from '../schema'
 
 export type NewSession = typeof sessions.$inferInsert
 export type SessionRow = typeof sessions.$inferSelect

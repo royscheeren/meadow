@@ -3,6 +3,7 @@
   "compilerOptions": {
     "outDir": "../../dist/out-tsc",
     "jsx": "react-jsx",
+    "moduleResolution": "bundler",
     "module": "es2022",
     "types": ["vite/client"]
   },

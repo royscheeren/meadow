@@ -1,6 +1,6 @@
 import type { OAuth2Client } from '@ory/hydra-client'
 
-import type { HydraAdmin } from './client.js'
+import type { HydraAdmin } from './client'
 
 export const acceptLogin = (hydra: HydraAdmin) => (challenge: string, subject: string) =>
   hydra.acceptOAuth2LoginRequest({

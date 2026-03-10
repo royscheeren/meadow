@@ -1,17 +1,17 @@
 import { zValidator } from '@hono/zod-validator'
 import { Hono } from 'hono'
 
-import { Env } from '../common/api/context.js'
-import { databaseMiddleware } from '../common/api/middleware/database.middleware.js'
-import { pinoHttpMiddleware } from '../common/api/middleware/http.middleware.js'
-import { hydraMiddleware } from '../common/api/middleware/hydra.middleware.js'
-import { loggerContextMiddleware } from '../common/api/middleware/logger.middleware.js'
-import { rlsMiddleware } from '../common/api/middleware/rls.middleware.js'
-import { sessionMiddleware } from '../common/api/middleware/session.middleware.js'
-import { env } from '../common/config/env.js'
-import { ERROR, SUCCESS } from '../common/constants/http.js'
-import { createDatabaseConnection } from '../common/database/database.js'
-import { queries } from '../common/database/queries/queries.js'
+import { Env } from '../common/api/context'
+import { databaseMiddleware } from '../common/api/middleware/database.middleware'
+import { pinoHttpMiddleware } from '../common/api/middleware/http.middleware'
+import { hydraMiddleware } from '../common/api/middleware/hydra.middleware'
+import { loggerContextMiddleware } from '../common/api/middleware/logger.middleware'
+import { rlsMiddleware } from '../common/api/middleware/rls.middleware'
+import { sessionMiddleware } from '../common/api/middleware/session.middleware'
+import { env } from '../common/config/env'
+import { ERROR, SUCCESS } from '../common/constants/http'
+import { createDatabaseConnection } from '../common/database/database'
+import { queries } from '../common/database/queries/queries'
 import {
   createApplication,
   createApplicationSchema,
@@ -25,7 +25,7 @@ import {
   updateApplicationSchema,
   updateEnvironment,
   updateEnvironmentSchema,
-} from '../modules/application/index.js'
+} from '../modules/application/index'
 
 const db = createDatabaseConnection(env.DATABASE_URL)
 const application = new Hono<Env>()

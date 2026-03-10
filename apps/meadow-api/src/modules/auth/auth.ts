@@ -1,11 +1,11 @@
 import { Data, Effect, pipe } from 'effect'
 
-import { buildSiweMessage, generateNonce, verifyEthereumSignature } from '../../common/crypto/ethereum.js'
-import { DatabaseConnection } from '../../common/database/database.js'
-import { DatabaseQueries } from '../../common/database/queries/queries.types.js'
-import { env } from '../../common/config/env.js'
-import { PinoLogger } from '../../common/logging/logger.js'
-import type { CompleteSigninInput, CreateSigninRequestInput } from './auth.validation.js'
+import { buildSiweMessage, generateNonce, verifyEthereumSignature } from '../../common/crypto/ethereum'
+import { DatabaseConnection } from '../../common/database/database'
+import { DatabaseQueries } from '../../common/database/queries/queries.types'
+import { env } from '../../common/config/env'
+import { PinoLogger } from '../../common/logging/logger'
+import type { CompleteSigninInput, CreateSigninRequestInput } from './auth.validation'
 
 export class AuthError extends Data.TaggedError('AuthError')<{ message: string }> {}
 

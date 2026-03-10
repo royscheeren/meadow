@@ -1,8 +1,8 @@
 import { createMiddleware } from 'hono/factory'
 
-import { createHydraAdmin } from '../../hydra/client.js'
-import { env } from '../../config/env.js'
-import { Env } from '../context.js'
+import { createHydraAdmin } from '../../hydra/client'
+import { env } from '../../config/env'
+import { Env } from '../context'
 
 const hydraAdmin = createHydraAdmin(env.HYDRA_ADMIN_URL)
 

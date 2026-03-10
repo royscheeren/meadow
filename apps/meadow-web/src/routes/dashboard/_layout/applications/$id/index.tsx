@@ -3,18 +3,18 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 
-import { fetchApplicationById } from '../../../../../common/api/applications/index.js'
+import { fetchApplicationById } from '../../../../../common/api/applications/index'
 import {
   createEnvironment,
   updateEnvironment,
   type UpdateEnvironmentInput,
-} from '../../../../../common/api/environments/index.js'
-import { Badge } from '../../../../../common/components/ui/Badge.js'
-import { Button } from '../../../../../common/components/ui/Button.js'
-import { FieldGroup } from '../../../../../common/components/ui/FieldGroup.js'
-import { Input, Textarea } from '../../../../../common/components/ui/Input.js'
-import { Select } from '../../../../../common/components/ui/Select.js'
-import { GRANT_TYPE_OPTIONS, RESPONSE_TYPE_OPTIONS } from '../../../../../common/constants/oidc.js'
+} from '../../../../../common/api/environments/index'
+import { Badge } from '../../../../../common/components/ui/Badge'
+import { Button } from '../../../../../common/components/ui/Button'
+import { FieldGroup } from '../../../../../common/components/ui/FieldGroup'
+import { Input, Textarea } from '../../../../../common/components/ui/Input'
+import { Select } from '../../../../../common/components/ui/Select'
+import { GRANT_TYPE_OPTIONS, RESPONSE_TYPE_OPTIONS } from '../../../../../common/constants/oidc'
 
 export const Route = createFileRoute('/dashboard/_layout/applications/$id/')({
   component: SettingsTab,

@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
 
-import { DatabaseConnection } from '../database.js'
-import { loginAttempts } from '../schema.js'
+import { DatabaseConnection } from '../database'
+import { loginAttempts } from '../schema'
 
 export type NewLoginAttempt = typeof loginAttempts.$inferInsert
 export type LoginAttemptRow = typeof loginAttempts.$inferSelect

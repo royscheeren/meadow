@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { checkAuthorization, createServiceApiKey, createTenantEntitlement, deleteTenantEntitlement, revokeServiceApiKey, rotateServiceApiKey, updateTenantEntitlement } from './authz.js'
-import type { DatabaseQueries } from '../../common/database/queries/queries.types.js'
+import { checkAuthorization, createServiceApiKey, createTenantEntitlement, deleteTenantEntitlement, revokeServiceApiKey, rotateServiceApiKey, updateTenantEntitlement } from './authz'
+import type { DatabaseQueries } from '../../common/database/queries/queries.types'
 
 const createLogger = () => ({
   info: vi.fn(),

@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
-import { useSession } from '../common/context/SessionContext.js'
+import { useSession } from '../common/context/SessionContext'
 
 export const Route = createFileRoute('/')({
   component: LandingPage,

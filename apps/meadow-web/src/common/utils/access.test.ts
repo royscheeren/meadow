@@ -10,7 +10,7 @@ import {
   toIsoOrNull,
   toServiceApiKeyPayload,
   toTenantEntitlementPayload,
-} from './access.js'
+} from './access'
 
 describe('access helpers', () => {
   it('provides stable empty form defaults', () => {

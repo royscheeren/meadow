@@ -1,6 +1,6 @@
 import { Context, Next } from 'hono'
 
-import mainLogger from '../../logging/logger.js'
+import mainLogger from '../../logging/logger'
 
 export const pinoHttpMiddleware = () => async (c: Context, next: Next) => {
   const start = Date.now()

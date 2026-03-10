@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm'
 
-import { DatabaseConnection } from '../database.js'
-import { environments } from '../schema.js'
+import { DatabaseConnection } from '../database'
+import { environments } from '../schema'
 
 export type NewEnvironment = typeof environments.$inferInsert
 export type EnvironmentRow = typeof environments.$inferSelect

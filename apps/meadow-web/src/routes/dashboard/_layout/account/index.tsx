@@ -2,9 +2,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 
-import { Badge } from '../../../../common/components/ui/Badge.js'
-import { useSession } from '../../../../common/context/SessionContext.js'
-import { httpPatch } from '../../../../common/http/http.js'
+import { Badge } from '../../../../common/components/ui/Badge'
+import { useSession } from '../../../../common/context/SessionContext'
+import { httpPatch } from '../../../../common/http/http'
 
 export const Route = createFileRoute('/dashboard/_layout/account/')({
   component: AccountPage,

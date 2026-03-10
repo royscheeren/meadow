@@ -1,4 +1,4 @@
-import { cn } from '../../utils/cn.js'
+import { cn } from '../../utils/cn'
 import type { LabelHTMLAttributes } from 'react'
 
 type LabelProps = LabelHTMLAttributes<HTMLLabelElement> & {

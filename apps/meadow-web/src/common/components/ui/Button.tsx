@@ -1,5 +1,5 @@
 import { forwardRef, type ButtonHTMLAttributes } from 'react'
-import { cn } from '../../utils/cn.js'
+import { cn } from '../../utils/cn'
 
 const base = 'inline-flex items-center justify-center rounded-md font-medium transition-colors disabled:opacity-50'
 

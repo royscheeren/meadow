@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
 
-import { DatabaseConnection } from '../database.js'
-import { serviceApiKeys } from '../schema.js'
+import { DatabaseConnection } from '../database'
+import { serviceApiKeys } from '../schema'
 
 export type NewServiceApiKey = typeof serviceApiKeys.$inferInsert
 export type ServiceApiKeyRow = typeof serviceApiKeys.$inferSelect

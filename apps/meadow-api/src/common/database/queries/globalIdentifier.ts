@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
 
-import { DatabaseConnection } from '../database.js'
-import { globalIdentifiers } from '../schema.js'
+import { DatabaseConnection } from '../database'
+import { globalIdentifiers } from '../schema'
 
 export type NewGlobalIdentifier = typeof globalIdentifiers.$inferInsert
 export type GlobalIdentifierRow = typeof globalIdentifiers.$inferSelect

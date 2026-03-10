@@ -1,4 +1,4 @@
-import { cn } from '../../utils/cn.js'
+import { cn } from '../../utils/cn'
 
 function addressToColors(address: string): [string, string] {
   const hex = address.replace(/^0x/, '').toLowerCase()

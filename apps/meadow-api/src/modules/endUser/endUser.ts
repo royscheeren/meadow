@@ -1,7 +1,7 @@
-import { DatabaseConnection } from '../../common/database/database.js'
-import { DatabaseQueries } from '../../common/database/queries/queries.types.js'
-import { PinoLogger } from '../../common/logging/logger.js'
-import type { UpdateEndUserStatusInput } from './endUser.validation.js'
+import { DatabaseConnection } from '../../common/database/database'
+import { DatabaseQueries } from '../../common/database/queries/queries.types'
+import { PinoLogger } from '../../common/logging/logger'
+import type { UpdateEndUserStatusInput } from './endUser.validation'
 
 type ServiceContext = {
   db: DatabaseConnection

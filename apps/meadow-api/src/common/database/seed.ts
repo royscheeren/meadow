@@ -1,5 +1,5 @@
-import { createDatabaseConnection } from './database.js'
-import * as schema from './schema.js'
+import { createDatabaseConnection } from './database'
+import * as schema from './schema'
 
 const seed = async () => {
   const connectionString = process.env.DATABASE_URL

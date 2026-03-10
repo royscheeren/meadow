@@ -1,4 +1,4 @@
-import { cn } from '../../utils/cn.js'
+import { cn } from '../../utils/cn'
 
 const base = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium'
 

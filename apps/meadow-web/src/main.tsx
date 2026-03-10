@@ -3,8 +3,8 @@ import { RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import { SessionProvider } from './common/context/SessionContext.js'
-import { router, queryClient } from './router.js'
+import { SessionProvider } from './common/context/SessionContext'
+import { router, queryClient } from './router'
 import './styles.css'
 
 const root = document.getElementById('root')

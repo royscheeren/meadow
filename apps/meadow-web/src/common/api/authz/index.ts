@@ -1,6 +1,6 @@
 import type { ServiceApiKey, ServiceName, TenantEntitlement } from '@meadow/shared-types'
 
-import { httpDelete, httpGet, httpPatch, httpPost } from '../../http/http.js'
+import { httpDelete, httpGet, httpPatch, httpPost } from '../../http/http'
 
 const get = httpGet(globalThis.fetch)
 const post = httpPost(globalThis.fetch)

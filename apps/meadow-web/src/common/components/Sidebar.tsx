@@ -1,9 +1,9 @@
 import { Link, useRouterState } from '@tanstack/react-router'
 import { useState } from 'react'
 
-import { useSession } from '../context/SessionContext.js'
-import { Avatar } from './ui/Avatar.js'
-import { cn } from '../utils/cn.js'
+import { useSession } from '../context/SessionContext'
+import { Avatar } from './ui/Avatar'
+import { cn } from '../utils/cn'
 
 type NavLink = { to: string; label: string; exact?: boolean }
 

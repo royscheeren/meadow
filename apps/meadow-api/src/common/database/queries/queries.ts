@@ -1,10 +1,10 @@
-import { cleanExpiredSessions, createSession, deleteSession, deleteSessionsByTenantId, getSessionById } from './session.js'
-import { getSigninRequestById, insertSigninRequest, updateSigninRequest } from './signin.js'
-import { getLoginAttemptByChallenge, insertLoginAttempt, updateLoginAttempt } from './loginAttempt.js'
-import { deleteApplication, getApplicationById, getApplicationsByTenantId, insertApplication, updateApplicationName } from './application.js'
-import { getAllTenants, getTenantById, getTenantByScopedIdentifier, insertTenant, updateTenantById } from './tenant.js'
-import { getGlobalIdentifiersByTenantId, insertGlobalIdentifier } from './globalIdentifier.js'
-import { getAllEnvironmentUsers, getOrCreateEnvironmentUser, getEnvironmentUserById, updateEnvironmentUser } from './endUser.js'
+import { cleanExpiredSessions, createSession, deleteSession, deleteSessionsByTenantId, getSessionById } from './session'
+import { getSigninRequestById, insertSigninRequest, updateSigninRequest } from './signin'
+import { getLoginAttemptByChallenge, insertLoginAttempt, updateLoginAttempt } from './loginAttempt'
+import { deleteApplication, getApplicationById, getApplicationsByTenantId, insertApplication, updateApplicationName } from './application'
+import { getAllTenants, getTenantById, getTenantByScopedIdentifier, insertTenant, updateTenantById } from './tenant'
+import { getGlobalIdentifiersByTenantId, insertGlobalIdentifier } from './globalIdentifier'
+import { getAllEnvironmentUsers, getOrCreateEnvironmentUser, getEnvironmentUserById, updateEnvironmentUser } from './endUser'
 import {
   insertEnvironment,
   getEnvironmentsByApplicationId,
@@ -12,8 +12,8 @@ import {
   getEnvironmentByHydraClientId,
   getEnvironmentByAppAndType,
   deleteEnvironment,
-} from './environment.js'
-import { getServiceApiKeyById, getServiceApiKeyByPrefix, getServiceApiKeys, insertServiceApiKey, updateServiceApiKeyById } from './serviceApiKey.js'
+} from './environment'
+import { getServiceApiKeyById, getServiceApiKeyByPrefix, getServiceApiKeys, insertServiceApiKey, updateServiceApiKeyById } from './serviceApiKey'
 import {
   deleteTenantEntitlementById,
   getTenantEntitlementById,
@@ -21,8 +21,8 @@ import {
   getTenantEntitlementsByService,
   insertTenantEntitlement,
   updateTenantEntitlementById,
-} from './tenantEntitlement.js'
-import { DatabaseQueries } from './queries.types.js'
+} from './tenantEntitlement'
+import { DatabaseQueries } from './queries.types'
 
 export const queries: DatabaseQueries = {
   getTenantById,

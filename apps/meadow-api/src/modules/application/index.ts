@@ -1,2 +1,2 @@
-export * from './application.js'
-export * from './application.validation.js'
+export * from './application'
+export * from './application.validation'

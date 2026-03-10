@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
 
-import { DatabaseConnection } from '../database.js'
-import { applications } from '../schema.js'
+import { DatabaseConnection } from '../database'
+import { applications } from '../schema'
 
 export type NewApplication = typeof applications.$inferInsert
 export type ApplicationRow = typeof applications.$inferSelect

@@ -1,2 +1,2 @@
-export * from './tenant.js'
-export * from './tenant.validation.js'
+export * from './tenant'
+export * from './tenant.validation'

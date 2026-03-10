@@ -1,17 +1,17 @@
-import { DatabaseConnection } from '../../common/database/database.js'
-import type { ServiceApiKeyRow } from '../../common/database/queries/serviceApiKey.js'
-import { DatabaseQueries } from '../../common/database/queries/queries.types.js'
-import type { TenantEntitlementRow } from '../../common/database/queries/tenantEntitlement.js'
-import { createServiceApiKeyValue } from '../../common/crypto/serviceApiKey.js'
-import { PinoLogger } from '../../common/logging/logger.js'
-import type { AuthzDecision, InternalServiceName } from '../../common/types/service.js'
+import { DatabaseConnection } from '../../common/database/database'
+import type { ServiceApiKeyRow } from '../../common/database/queries/serviceApiKey'
+import { DatabaseQueries } from '../../common/database/queries/queries.types'
+import type { TenantEntitlementRow } from '../../common/database/queries/tenantEntitlement'
+import { createServiceApiKeyValue } from '../../common/crypto/serviceApiKey'
+import { PinoLogger } from '../../common/logging/logger'
+import type { AuthzDecision, InternalServiceName } from '../../common/types/service'
 import type {
   AuthzCheckInput,
   CreateServiceApiKeyInput,
   CreateTenantEntitlementInput,
   RotateServiceApiKeyInput,
   UpdateTenantEntitlementInput,
-} from './authz.validation.js'
+} from './authz.validation'
 
 type ServiceContext = {
   db: DatabaseConnection

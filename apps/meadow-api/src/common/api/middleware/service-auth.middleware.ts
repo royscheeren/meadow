@@ -5,9 +5,9 @@ import {
   SERVICE_API_KEY_INVALID_ERROR,
   SERVICE_API_KEY_MISSING_ERROR,
   SERVICE_API_KEY_REVOKED_ERROR,
-} from '../../constants/error.js'
-import { parseServiceApiKey, verifyServiceApiKeySecret } from '../../crypto/serviceApiKey.js'
-import { Env } from '../context.js'
+} from '../../constants/error'
+import { parseServiceApiKey, verifyServiceApiKeySecret } from '../../crypto/serviceApiKey'
+import { Env } from '../context'
 
 export const serviceAuthMiddleware = createMiddleware<Env>(async (c, next): Promise<Response | void> => {
   const authorization = c.req.header('authorization')

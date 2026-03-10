@@ -3,8 +3,8 @@ import { randomUUID } from 'node:crypto'
 import { and, eq, inArray } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { createDatabaseConnection } from '../common/database/database.js'
-import { applications, environments, sessions, tenants, users } from '../common/database/schema.js'
+import { createDatabaseConnection } from '../common/database/database'
+import { applications, environments, sessions, tenants, users } from '../common/database/schema'
 
 type Fixture = {
   tenantAId: string
@@ -16,7 +16,7 @@ type Fixture = {
   userBId: string
 }
 
-type AppModule = typeof import('../app.js')
+type AppModule = typeof import('../app')
 
 const randomId = () => randomUUID()
 const futureDate = () => new Date(Date.now() + 60 * 60 * 1000)
@@ -92,7 +92,7 @@ const cleanupFixture = async (data?: Fixture) => {
 
 describe('RLS e2e', () => {
   beforeAll(async () => {
-    const imported = await import('../app.js')
+    const imported = await import('../app')
     app = imported.app
   })
 

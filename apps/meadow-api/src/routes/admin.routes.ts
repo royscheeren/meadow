@@ -1,16 +1,16 @@
 import { zValidator } from '@hono/zod-validator'
 import { Hono } from 'hono'
 
-import { Env } from '../common/api/context.js'
-import { adminMiddleware } from '../common/api/middleware/admin.middleware.js'
-import { databaseMiddleware } from '../common/api/middleware/database.middleware.js'
-import { loggerContextMiddleware } from '../common/api/middleware/logger.middleware.js'
-import { pinoHttpMiddleware } from '../common/api/middleware/http.middleware.js'
-import { sessionMiddleware } from '../common/api/middleware/session.middleware.js'
-import { createDatabaseConnection } from '../common/database/database.js'
-import { queries } from '../common/database/queries/queries.js'
-import { env } from '../common/config/env.js'
-import { ERROR, SUCCESS } from '../common/constants/http.js'
+import { Env } from '../common/api/context'
+import { adminMiddleware } from '../common/api/middleware/admin.middleware'
+import { databaseMiddleware } from '../common/api/middleware/database.middleware'
+import { loggerContextMiddleware } from '../common/api/middleware/logger.middleware'
+import { pinoHttpMiddleware } from '../common/api/middleware/http.middleware'
+import { sessionMiddleware } from '../common/api/middleware/session.middleware'
+import { createDatabaseConnection } from '../common/database/database'
+import { queries } from '../common/database/queries/queries'
+import { env } from '../common/config/env'
+import { ERROR, SUCCESS } from '../common/constants/http'
 import {
   createServiceApiKey,
   createServiceApiKeySchema,
@@ -24,8 +24,8 @@ import {
   rotateServiceApiKeySchema,
   updateTenantEntitlement,
   updateTenantEntitlementSchema,
-} from '../modules/authz/index.js'
-import { getAllTenants, updateTenantStatus, updateTenantStatusSchema } from '../modules/tenant/index.js'
+} from '../modules/authz/index'
+import { getAllTenants, updateTenantStatus, updateTenantStatusSchema } from '../modules/tenant/index'
 
 const db = createDatabaseConnection(env.DATABASE_URL)
 

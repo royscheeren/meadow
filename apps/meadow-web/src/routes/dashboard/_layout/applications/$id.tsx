@@ -6,10 +6,10 @@ import {
   deleteApplication,
   fetchApplicationById,
   updateApplication,
-} from '../../../../common/api/applications/index.js'
-import { Button } from '../../../../common/components/ui/Button.js'
-import { Input } from '../../../../common/components/ui/Input.js'
-import { useWorkspace } from '../../../../common/context/WorkspaceContext.js'
+} from '../../../../common/api/applications/index'
+import { Button } from '../../../../common/components/ui/Button'
+import { Input } from '../../../../common/components/ui/Input'
+import { useWorkspace } from '../../../../common/context/WorkspaceContext'
 
 export const Route = createFileRoute('/dashboard/_layout/applications/$id')({
   component: ApplicationLayout,

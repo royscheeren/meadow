@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
 
-import { DatabaseConnection } from '../database.js'
-import { signinRequests } from '../schema.js'
+import { DatabaseConnection } from '../database'
+import { signinRequests } from '../schema'
 
 export type NewSigninRequest = typeof signinRequests.$inferInsert
 export type SigninRequestRow = typeof signinRequests.$inferSelect

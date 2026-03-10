@@ -2,10 +2,10 @@ import type { Application } from '@meadow/shared-types'
 import { useQuery } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
 
-import { Badge } from '../../../common/components/ui/Badge.js'
-import { useSession } from '../../../common/context/SessionContext.js'
-import { useWorkspace } from '../../../common/context/WorkspaceContext.js'
-import { queryApplications } from '../../../common/queries/queries.js'
+import { Badge } from '../../../common/components/ui/Badge'
+import { useSession } from '../../../common/context/SessionContext'
+import { useWorkspace } from '../../../common/context/WorkspaceContext'
+import { queryApplications } from '../../../common/queries/queries'
 
 export const Route = createFileRoute('/dashboard/_layout/')({
   component: DashboardHome,

@@ -1,9 +1,9 @@
 import { sql } from 'drizzle-orm'
 import { createMiddleware } from 'hono/factory'
 
-import { UNAUTHORIZED_ERROR } from '../../constants/error.js'
-import { withTenantRls } from '../../database/database.js'
-import { Env } from '../context.js'
+import { UNAUTHORIZED_ERROR } from '../../constants/error'
+import { withTenantRls } from '../../database/database'
+import { Env } from '../context'
 
 export const rlsMiddleware = createMiddleware<Env>(async (c, next) => {
   const tenantId = c.get('tenantId')

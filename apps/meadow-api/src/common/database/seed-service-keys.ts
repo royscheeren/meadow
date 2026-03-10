@@ -1,6 +1,6 @@
-import { createServiceApiKeyValue } from '../crypto/serviceApiKey.js'
-import { createDatabaseConnection } from './database.js'
-import { serviceApiKeys } from './schema.js'
+import { createServiceApiKeyValue } from '../crypto/serviceApiKey'
+import { createDatabaseConnection } from './database'
+import { serviceApiKeys } from './schema'
 
 const SERVICE_NAMES = ['harbour', 'gatehouse', 'wallet'] as const
 

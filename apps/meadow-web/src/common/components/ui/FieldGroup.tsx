@@ -1,4 +1,4 @@
-import { Label } from './Label.js'
+import { Label } from './Label'
 import type { ReactNode } from 'react'
 
 type FieldGroupProps = {

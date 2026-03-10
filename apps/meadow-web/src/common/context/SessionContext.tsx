@@ -1,7 +1,7 @@
 import { ReactNode, createContext, useCallback, useContext, useEffect, useState } from 'react'
 
-import { createSigninRequest, completeSignin, fetchCurrentTenant, logout } from '../api/auth/index.js'
-import { connectWallet, disconnectWallet, signMessage } from '../web3/ethereum.js'
+import { createSigninRequest, completeSignin, fetchCurrentTenant, logout } from '../api/auth/index'
+import { connectWallet, disconnectWallet, signMessage } from '../web3/ethereum'
 
 export type Session = {
   id: string

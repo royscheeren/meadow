@@ -2,14 +2,14 @@ import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { prettyJSON } from 'hono/pretty-json'
 
-import { isAllowedOrigin } from './common/utils/origin.js'
-import { adminRoutes } from './routes/admin.routes.js'
-import { authRoutes } from './routes/auth.routes.js'
-import { authzRoutes } from './routes/authz.routes.js'
-import { applicationRoutes } from './routes/application.routes.js'
-import { hydraRoutes } from './routes/hydra.routes.js'
-import { tenantRoutes } from './routes/tenant.routes.js'
-import { endUserRoutes } from './routes/enduser.routes.js'
+import { isAllowedOrigin } from './common/utils/origin'
+import { adminRoutes } from './routes/admin.routes'
+import { authRoutes } from './routes/auth.routes'
+import { authzRoutes } from './routes/authz.routes'
+import { applicationRoutes } from './routes/application.routes'
+import { hydraRoutes } from './routes/hydra.routes'
+import { tenantRoutes } from './routes/tenant.routes'
+import { endUserRoutes } from './routes/enduser.routes'
 
 const app = new Hono()
 

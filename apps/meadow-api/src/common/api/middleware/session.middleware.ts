@@ -1,8 +1,8 @@
 import { getCookie } from 'hono/cookie'
 import { createMiddleware } from 'hono/factory'
 
-import { UNAUTHORIZED_ERROR, SESSION_NOT_FOUND_ERROR, SESSION_EXPIRED_ERROR } from '../../constants/error.js'
-import { Env } from '../context.js'
+import { UNAUTHORIZED_ERROR, SESSION_NOT_FOUND_ERROR, SESSION_EXPIRED_ERROR } from '../../constants/error'
+import { Env } from '../context'
 
 export const sessionMiddleware = createMiddleware<Env>(async (c, next): Promise<Response | void> => {
   const sessionId = getCookie(c, 'meadow_session')

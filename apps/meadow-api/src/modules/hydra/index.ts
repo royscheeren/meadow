@@ -1,2 +1,2 @@
-export * from './hydra.js'
-export * from './hydra.validation.js'
+export * from './hydra'
+export * from './hydra.validation'

@@ -1,4 +1,4 @@
-import { httpGet, httpPost } from '../../http/http.js'
+import { httpGet, httpPost } from '../../http/http'
 import type { Tenant } from '@meadow/shared-types'
 
 const get = httpGet(globalThis.fetch)

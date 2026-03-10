@@ -1,9 +1,9 @@
 import { Hono } from 'hono'
 import { describe, expect, it, vi } from 'vitest'
 
-import { hashServiceApiKeySecret } from '../../crypto/serviceApiKey.js'
-import type { Env } from '../context.js'
-import { serviceAuthMiddleware } from './service-auth.middleware.js'
+import { hashServiceApiKeySecret } from '../../crypto/serviceApiKey'
+import type { Env } from '../context'
+import { serviceAuthMiddleware } from './service-auth.middleware'
 
 const buildApp = ({
   serviceApiKey,

@@ -1,2 +1,2 @@
-export * from './auth.js'
-export * from './auth.validation.js'
+export * from './auth'
+export * from './auth.validation'

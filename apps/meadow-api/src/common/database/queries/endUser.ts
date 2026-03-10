@@ -1,7 +1,7 @@
 import { and, eq, isNotNull } from 'drizzle-orm'
 
-import { DatabaseConnection } from '../database.js'
-import { users, globalIdentifiers } from '../schema.js'
+import { DatabaseConnection } from '../database'
+import { users, globalIdentifiers } from '../schema'
 
 export type NewEndUser = typeof users.$inferInsert
 export type EndUserRow = typeof users.$inferSelect

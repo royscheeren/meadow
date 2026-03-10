@@ -2,9 +2,9 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { tenantProfileFields } from '@meadow/shared-types'
-import { updateTenantStatus } from '../../../../common/api/users/index.js'
-import { queryTenants } from '../../../../common/queries/queries.js'
-import { Badge } from '../../../../common/components/ui/Badge.js'
+import { updateTenantStatus } from '../../../../common/api/users/index'
+import { queryTenants } from '../../../../common/queries/queries'
+import { Badge } from '../../../../common/components/ui/Badge'
 
 export const Route = createFileRoute('/admin/_layout/tenants/')({
   component: AdminTenantsPage,

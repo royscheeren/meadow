@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm'
 
-import { DatabaseConnection } from '../database.js'
-import { tenantEntitlements } from '../schema.js'
+import { DatabaseConnection } from '../database'
+import { tenantEntitlements } from '../schema'
 
 export type NewTenantEntitlement = typeof tenantEntitlements.$inferInsert
 export type TenantEntitlementRow = typeof tenantEntitlements.$inferSelect

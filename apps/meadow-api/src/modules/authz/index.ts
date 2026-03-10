@@ -8,11 +8,11 @@ export {
   revokeServiceApiKey,
   rotateServiceApiKey,
   updateTenantEntitlement,
-} from './authz.js'
+} from './authz'
 export {
   authzCheckSchema,
   createServiceApiKeySchema,
   createTenantEntitlementSchema,
   rotateServiceApiKeySchema,
   updateTenantEntitlementSchema,
-} from './authz.validation.js'
+} from './authz.validation'

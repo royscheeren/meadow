@@ -1,7 +1,7 @@
 import { Link, Outlet, createFileRoute, useRouterState } from '@tanstack/react-router'
 
-import { requireAdmin } from '../../common/guards/admin.guard.js'
-import { useSession } from '../../common/context/SessionContext.js'
+import { requireAdmin } from '../../common/guards/admin.guard'
+import { useSession } from '../../common/context/SessionContext'
 
 export const Route = createFileRoute('/admin/_layout')({
   beforeLoad: requireAdmin,

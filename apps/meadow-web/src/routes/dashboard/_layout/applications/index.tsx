@@ -3,9 +3,9 @@ import { useQueries, useQuery } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 
-import { Badge } from '../../../../common/components/ui/Badge.js'
-import { useWorkspace } from '../../../../common/context/WorkspaceContext.js'
-import { queryApplications, queryEndUsers } from '../../../../common/queries/queries.js'
+import { Badge } from '../../../../common/components/ui/Badge'
+import { useWorkspace } from '../../../../common/context/WorkspaceContext'
+import { queryApplications, queryEndUsers } from '../../../../common/queries/queries'
 
 export const Route = createFileRoute('/dashboard/_layout/applications/')({
   component: ApplicationsPage,

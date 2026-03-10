@@ -1,7 +1,7 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 
-import { queryTenants } from '../../../common/queries/queries.js'
+import { queryTenants } from '../../../common/queries/queries'
 
 export const Route = createFileRoute('/admin/_layout/')({
   component: AdminOverview,

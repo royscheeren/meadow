@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
 
-import { DatabaseConnection } from '../database.js'
-import { globalIdentifiers, tenants } from '../schema.js'
+import { DatabaseConnection } from '../database'
+import { globalIdentifiers, tenants } from '../schema'
 
 export type NewTenant = typeof tenants.$inferInsert
 export type TenantRow = typeof tenants.$inferSelect

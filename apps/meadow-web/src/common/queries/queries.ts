@@ -1,8 +1,8 @@
-import { fetchCurrentTenant } from '../api/auth/index.js'
-import { fetchServiceApiKeys, fetchTenantEntitlements } from '../api/authz/index.js'
-import { fetchApplications } from '../api/applications/index.js'
-import { fetchTenants, fetchEndUsers } from '../api/users/index.js'
-import { fetchEnvironmentsByApplicationId } from '../api/environments/index.js'
+import { fetchCurrentTenant } from '../api/auth/index'
+import { fetchServiceApiKeys, fetchTenantEntitlements } from '../api/authz/index'
+import { fetchApplications } from '../api/applications/index'
+import { fetchTenants, fetchEndUsers } from '../api/users/index'
+import { fetchEnvironmentsByApplicationId } from '../api/environments/index'
 
 export const queryCurrentTenant = () => ({
   queryKey: ['currentTenant'] as const,

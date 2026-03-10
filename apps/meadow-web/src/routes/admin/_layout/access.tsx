@@ -10,13 +10,13 @@ import {
   rotateServiceApiKey,
   revokeServiceApiKey,
   updateTenantEntitlement,
-} from '../../../common/api/authz/index.js'
-import { Badge } from '../../../common/components/ui/Badge.js'
-import { Button } from '../../../common/components/ui/Button.js'
-import { FieldGroup } from '../../../common/components/ui/FieldGroup.js'
-import { Input } from '../../../common/components/ui/Input.js'
-import { Select } from '../../../common/components/ui/Select.js'
-import { queryServiceApiKeys, queryTenantEntitlements, queryTenants } from '../../../common/queries/queries.js'
+} from '../../../common/api/authz/index'
+import { Badge } from '../../../common/components/ui/Badge'
+import { Button } from '../../../common/components/ui/Button'
+import { FieldGroup } from '../../../common/components/ui/FieldGroup'
+import { Input } from '../../../common/components/ui/Input'
+import { Select } from '../../../common/components/ui/Select'
+import { queryServiceApiKeys, queryTenantEntitlements, queryTenants } from '../../../common/queries/queries'
 import {
   emptyEntitlementForm,
   emptyServiceKeyForm,
@@ -24,7 +24,7 @@ import {
   formatDate,
   toServiceApiKeyPayload,
   toTenantEntitlementPayload,
-} from '../../../common/utils/access.js'
+} from '../../../common/utils/access'
 
 export const Route = createFileRoute('/admin/_layout/access')({
   component: AdminAccessPage,
@@ -60,6 +60,7 @@ function AdminAccessPage() {
   const createKeyMutation = useMutation({
     mutationFn: () => createServiceApiKey(toServiceApiKeyPayload(keyForm)),
     onSuccess: result => {
+      if (!result) return
       setLatestApiKey(result.apiKey)
       void invalidateServiceKeys()
     },
@@ -68,6 +69,7 @@ function AdminAccessPage() {
   const rotateKeyMutation = useMutation({
     mutationFn: (id: string) => rotateServiceApiKey(id),
     onSuccess: result => {
+      if (!result) return
       setLatestApiKey(result.apiKey)
       void invalidateServiceKeys()
     },

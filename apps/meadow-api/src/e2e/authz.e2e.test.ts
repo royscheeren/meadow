@@ -3,9 +3,9 @@ import { randomUUID } from 'node:crypto'
 import { eq, inArray } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { createServiceApiKeyValue } from '../common/crypto/serviceApiKey.js'
-import { createDatabaseConnection } from '../common/database/database.js'
-import { serviceApiKeys, sessions, tenantEntitlements, tenants } from '../common/database/schema.js'
+import { createServiceApiKeyValue } from '../common/crypto/serviceApiKey'
+import { createDatabaseConnection } from '../common/database/database'
+import { serviceApiKeys, sessions, tenantEntitlements, tenants } from '../common/database/schema'
 
 type Fixture = {
   adminTenantId: string
@@ -18,7 +18,7 @@ type Fixture = {
   insertedServiceKeyIds: string[]
 }
 
-type AppModule = typeof import('../app.js')
+type AppModule = typeof import('../app')
 
 const randomId = () => randomUUID()
 const futureDate = () => new Date(Date.now() + 60 * 60 * 1000)
@@ -103,7 +103,7 @@ const cleanupFixture = async (data?: Fixture) => {
 
 describe('Authz e2e', () => {
   beforeAll(async () => {
-    const imported = await import('../app.js')
+    const imported = await import('../app')
     app = imported.app
   })
 
