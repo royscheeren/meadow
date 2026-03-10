@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:e2e": "dotenv -e .env.development -- env ENV=development NODE_ENV=test vitest run --config vitest.e2e.config.ts",
     "db:generate": "dotenv -e .env.development -- env ENV=development drizzle-kit generate",
     "db:migrate": "dotenv -e .env.development -- env ENV=development tsx src/common/database/migrate.ts",
     "db:seed": "dotenv -e .env.development -- env ENV=development tsx src/common/database/seed.ts",
@@ -18,13 +19,17 @@
     "targets": {
       "build": {
         "executor": "@nx/esbuild:esbuild",
-        "outputs": ["{options.outputPath}"],
+        "outputs": [
+          "{options.outputPath}"
+        ],
         "options": {
           "outputPath": "dist/apps/meadow-api",
           "main": "apps/meadow-api/src/main.ts",
           "tsConfig": "apps/meadow-api/tsconfig.app.json",
           "platform": "node",
-          "format": ["esm"],
+          "format": [
+            "esm"
+          ],
           "bundle": true,
           "thirdParty": false
         }

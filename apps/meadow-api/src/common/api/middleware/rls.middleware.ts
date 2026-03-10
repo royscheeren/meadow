@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm'
 import { createMiddleware } from 'hono/factory'
 
 import { UNAUTHORIZED_ERROR } from '../../constants/error.js'
+import { withTenantRls } from '../../database/database.js'
 import { Env } from '../context.js'
 
 export const rlsMiddleware = createMiddleware<Env>(async (c, next) => {
@@ -11,10 +12,10 @@ export const rlsMiddleware = createMiddleware<Env>(async (c, next) => {
     return c.json({ error: UNAUTHORIZED_ERROR }, 401)
   }
 
-  const { db } = c.get('db')
-  await db.transaction(async tx => {
-    await tx.execute(sql`SELECT set_config('app.tenant_id', ${tenantId}, true)`)
-    c.set('rlsDb', tx)
+  const dbCtx = c.get('db')
+  await withTenantRls(dbCtx.db, tenantId, async (tx) => {
+    await tx.execute(sql.raw('set local role "meadow_rls"'))
+    c.set('db', { ...dbCtx, db: tx })
     await next()
   })
 })

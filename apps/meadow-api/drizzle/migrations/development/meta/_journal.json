@@ -8,6 +8,20 @@
       "when": 1771233977663,
       "tag": "0000_violet_rumiko_fujikawa",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1772549614141,
+      "tag": "0001_low_leech",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1773139581911,
+      "tag": "0002_smart_kingpin",
+      "breakpoints": true
     }
   ]
 }

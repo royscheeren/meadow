@@ -1,8 +1,7 @@
-import type { PgTransaction } from 'drizzle-orm/pg-core'
-import type { PinoLogger } from '../logging/logger.js'
 import type { DatabaseConnection } from '../database/database.js'
 import type { DatabaseQueries } from '../database/queries/queries.types.js'
 import type { HydraAdmin } from '../hydra/client.js'
+import type { PinoLogger } from '../logging/logger.js'
 
 export type Env = {
   Variables: {
@@ -10,6 +9,5 @@ export type Env = {
     logger: PinoLogger
     tenantId?: string
     hydra: HydraAdmin
-    rlsDb?: PgTransaction<any, any, any>
   }
 }

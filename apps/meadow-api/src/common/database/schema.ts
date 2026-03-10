@@ -1,5 +1,23 @@
-import { pgEnum, pgTable, text, timestamp, uuid, jsonb, index, varchar, unique } from 'drizzle-orm/pg-core'
-import { relations } from 'drizzle-orm'
+import { relations, sql } from 'drizzle-orm'
+import {
+  index,
+  jsonb,
+  pgEnum,
+  pgPolicy,
+  pgRole,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core'
+
+const currentTenantId = sql`(current_setting('app.tenant_id', true))::uuid`
+export const meadowRlsRole = pgRole('meadow_rls')
+
+const tenantScopedUsing = (tenantId: { getSQL: () => unknown }) => sql`${tenantId} = ${currentTenantId}`
+const tenantScopedWithCheck = (tenantId: { getSQL: () => unknown }) => sql`${tenantId} = ${currentTenantId}`
 
 export const tenantStatusEnum = pgEnum('tenant_status', ['pending', 'approved', 'rejected'])
 export const tenantTypeEnum = pgEnum('tenant_type', ['admin', 'tenant'])
@@ -8,24 +26,23 @@ export const signinRequestStatusEnum = pgEnum('signin_request_status', ['pending
 export const loginAttemptStatusEnum = pgEnum('login_attempt_status', ['pending', 'success', 'failed'])
 export const environmentTypeEnum = pgEnum('environment_type', ['development', 'production'])
 
-export const tenants = pgTable(
-  'tenants',
-  {
-    id: uuid().primaryKey().defaultRandom(),
-    name: text('name').notNull().default(''),
-    status: tenantStatusEnum().notNull().default('pending'),
-    type: tenantTypeEnum().notNull().default('tenant'),
-    metadata: jsonb('metadata'),
-    createdAt: timestamp('created_at').defaultNow().notNull(),
-    modifiedAt: timestamp('modified_at').defaultNow().notNull(),
-  },
-)
+export const tenants = pgTable('tenants', {
+  id: uuid().primaryKey().defaultRandom(),
+  name: text('name').notNull().default(''),
+  status: tenantStatusEnum().notNull().default('pending'),
+  type: tenantTypeEnum().notNull().default('tenant'),
+  metadata: jsonb('metadata'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  modifiedAt: timestamp('modified_at').defaultNow().notNull(),
+})
 
 export const globalIdentifiers = pgTable(
   'global_identifiers',
   {
     id: uuid().primaryKey().defaultRandom(),
-    tenantId: uuid('tenant_id').notNull().references(() => tenants.id, { onDelete: 'cascade' }),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
     userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }),
     method: varchar('method', { length: 255 }).notNull(),
     namespace: varchar('namespace', { length: 255 }),
@@ -36,10 +53,16 @@ export const globalIdentifiers = pgTable(
     createdAt: timestamp('created_at').defaultNow().notNull(),
     modifiedAt: timestamp('modified_at').defaultNow().notNull(),
   },
-  table => [
+  (table) => [
     index('global_identifiers_tenant_id_idx').on(table.tenantId),
     index('global_identifiers_user_id_idx').on(table.userId),
     index('global_identifiers_scoped_identifier_idx').on(table.scopedIdentifier),
+    pgPolicy('global_identifiers_tenant_isolation', {
+      for: 'all',
+      to: meadowRlsRole,
+      using: tenantScopedUsing(table.tenantId),
+      withCheck: tenantScopedWithCheck(table.tenantId),
+    }),
   ],
 )
 
@@ -55,7 +78,7 @@ export const sessions = pgTable(
     expiresAt: timestamp('expires_at').notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
   },
-  table => [index('sessions_tenant_id_idx').on(table.tenantId)],
+  (table) => [index('sessions_tenant_id_idx').on(table.tenantId)],
 )
 
 export const signinRequests = pgTable(
@@ -69,7 +92,7 @@ export const signinRequests = pgTable(
     expiresAt: timestamp('expires_at').notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
   },
-  table => [index('signin_requests_ethereum_address_idx').on(table.ethereumAddress)],
+  (table) => [index('signin_requests_ethereum_address_idx').on(table.ethereumAddress)],
 )
 
 export const applications = pgTable(
@@ -83,8 +106,14 @@ export const applications = pgTable(
     createdAt: timestamp('created_at').defaultNow().notNull(),
     modifiedAt: timestamp('modified_at').defaultNow().notNull(),
   },
-  table => [
+  (table) => [
     index('applications_tenant_id_idx').on(table.tenantId),
+    pgPolicy('applications_tenant_isolation', {
+      for: 'all',
+      to: meadowRlsRole,
+      using: tenantScopedUsing(table.tenantId),
+      withCheck: tenantScopedWithCheck(table.tenantId),
+    }),
   ],
 )
 
@@ -103,10 +132,16 @@ export const environments = pgTable(
     createdAt: timestamp('created_at').defaultNow().notNull(),
     modifiedAt: timestamp('modified_at').defaultNow().notNull(),
   },
-  table => [
+  (table) => [
     index('environments_application_id_idx').on(table.applicationId),
     index('environments_tenant_id_idx').on(table.tenantId),
     unique('environments_app_type_unique').on(table.applicationId, table.type),
+    pgPolicy('environments_tenant_isolation', {
+      for: 'all',
+      to: meadowRlsRole,
+      using: tenantScopedUsing(table.tenantId),
+      withCheck: tenantScopedWithCheck(table.tenantId),
+    }),
   ],
 )
 
@@ -125,9 +160,15 @@ export const users = pgTable(
     createdAt: timestamp('created_at').defaultNow().notNull(),
     modifiedAt: timestamp('modified_at').defaultNow().notNull(),
   },
-  table => [
+  (table) => [
     index('users_tenant_id_idx').on(table.tenantId),
     index('users_environment_id_idx').on(table.environmentId),
+    pgPolicy('users_tenant_isolation', {
+      for: 'all',
+      to: meadowRlsRole,
+      using: tenantScopedUsing(table.tenantId),
+      withCheck: tenantScopedWithCheck(table.tenantId),
+    }),
   ],
 )
 
@@ -147,9 +188,7 @@ export const loginAttempts = pgTable(
     createdAt: timestamp('created_at').defaultNow().notNull(),
     completedAt: timestamp('completed_at'),
   },
-  table => [
-    index('login_attempts_user_id_idx').on(table.userId),
-  ],
+  (table) => [index('login_attempts_user_id_idx').on(table.userId)],
 )
 
 // Relations
