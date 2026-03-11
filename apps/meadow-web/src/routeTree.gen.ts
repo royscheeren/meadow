@@ -20,6 +20,7 @@ import { Route as DashboardLayoutAccountIndexRouteImport } from './routes/dashbo
 import { Route as AdminLayoutTenantsIndexRouteImport } from './routes/admin/_layout/tenants/index'
 import { Route as DashboardLayoutApplicationsNewRouteImport } from './routes/dashboard/_layout/applications/new'
 import { Route as DashboardLayoutApplicationsIdRouteImport } from './routes/dashboard/_layout/applications/$id'
+import { Route as AdminLayoutTenantsIdRouteImport } from './routes/admin/_layout/tenants/$id'
 import { Route as DashboardLayoutApplicationsIdIndexRouteImport } from './routes/dashboard/_layout/applications/$id/index'
 import { Route as DashboardLayoutApplicationsIdUsersRouteImport } from './routes/dashboard/_layout/applications/$id/users'
 
@@ -82,6 +83,11 @@ const DashboardLayoutApplicationsIdRoute =
     path: '/applications/$id',
     getParentRoute: () => DashboardLayoutRoute,
   } as any)
+const AdminLayoutTenantsIdRoute = AdminLayoutTenantsIdRouteImport.update({
+  id: '/tenants/$id',
+  path: '/tenants/$id',
+  getParentRoute: () => AdminLayoutRoute,
+} as any)
 const DashboardLayoutApplicationsIdIndexRoute =
   DashboardLayoutApplicationsIdIndexRouteImport.update({
     id: '/',
@@ -102,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/admin/access': typeof AdminLayoutAccessRoute
   '/admin/': typeof AdminLayoutIndexRoute
   '/dashboard/': typeof DashboardLayoutIndexRoute
+  '/admin/tenants/$id': typeof AdminLayoutTenantsIdRoute
   '/dashboard/applications/$id': typeof DashboardLayoutApplicationsIdRouteWithChildren
   '/dashboard/applications/new': typeof DashboardLayoutApplicationsNewRoute
   '/admin/tenants/': typeof AdminLayoutTenantsIndexRoute
@@ -115,6 +122,7 @@ export interface FileRoutesByTo {
   '/admin/access': typeof AdminLayoutAccessRoute
   '/admin': typeof AdminLayoutIndexRoute
   '/dashboard': typeof DashboardLayoutIndexRoute
+  '/admin/tenants/$id': typeof AdminLayoutTenantsIdRoute
   '/dashboard/applications/new': typeof DashboardLayoutApplicationsNewRoute
   '/admin/tenants': typeof AdminLayoutTenantsIndexRoute
   '/dashboard/account': typeof DashboardLayoutAccountIndexRoute
@@ -130,6 +138,7 @@ export interface FileRoutesById {
   '/admin/_layout/access': typeof AdminLayoutAccessRoute
   '/admin/_layout/': typeof AdminLayoutIndexRoute
   '/dashboard/_layout/': typeof DashboardLayoutIndexRoute
+  '/admin/_layout/tenants/$id': typeof AdminLayoutTenantsIdRoute
   '/dashboard/_layout/applications/$id': typeof DashboardLayoutApplicationsIdRouteWithChildren
   '/dashboard/_layout/applications/new': typeof DashboardLayoutApplicationsNewRoute
   '/admin/_layout/tenants/': typeof AdminLayoutTenantsIndexRoute
@@ -147,6 +156,7 @@ export interface FileRouteTypes {
     | '/admin/access'
     | '/admin/'
     | '/dashboard/'
+    | '/admin/tenants/$id'
     | '/dashboard/applications/$id'
     | '/dashboard/applications/new'
     | '/admin/tenants/'
@@ -160,6 +170,7 @@ export interface FileRouteTypes {
     | '/admin/access'
     | '/admin'
     | '/dashboard'
+    | '/admin/tenants/$id'
     | '/dashboard/applications/new'
     | '/admin/tenants'
     | '/dashboard/account'
@@ -174,6 +185,7 @@ export interface FileRouteTypes {
     | '/admin/_layout/access'
     | '/admin/_layout/'
     | '/dashboard/_layout/'
+    | '/admin/_layout/tenants/$id'
     | '/dashboard/_layout/applications/$id'
     | '/dashboard/_layout/applications/new'
     | '/admin/_layout/tenants/'
@@ -268,6 +280,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardLayoutApplicationsIdRouteImport
       parentRoute: typeof DashboardLayoutRoute
     }
+    '/admin/_layout/tenants/$id': {
+      id: '/admin/_layout/tenants/$id'
+      path: '/tenants/$id'
+      fullPath: '/admin/tenants/$id'
+      preLoaderRoute: typeof AdminLayoutTenantsIdRouteImport
+      parentRoute: typeof AdminLayoutRoute
+    }
     '/dashboard/_layout/applications/$id/': {
       id: '/dashboard/_layout/applications/$id/'
       path: '/'
@@ -288,12 +307,14 @@ declare module '@tanstack/react-router' {
 interface AdminLayoutRouteChildren {
   AdminLayoutAccessRoute: typeof AdminLayoutAccessRoute
   AdminLayoutIndexRoute: typeof AdminLayoutIndexRoute
+  AdminLayoutTenantsIdRoute: typeof AdminLayoutTenantsIdRoute
   AdminLayoutTenantsIndexRoute: typeof AdminLayoutTenantsIndexRoute
 }
 
 const AdminLayoutRouteChildren: AdminLayoutRouteChildren = {
   AdminLayoutAccessRoute: AdminLayoutAccessRoute,
   AdminLayoutIndexRoute: AdminLayoutIndexRoute,
+  AdminLayoutTenantsIdRoute: AdminLayoutTenantsIdRoute,
   AdminLayoutTenantsIndexRoute: AdminLayoutTenantsIndexRoute,
 }
 

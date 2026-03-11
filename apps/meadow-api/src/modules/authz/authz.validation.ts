@@ -3,6 +3,7 @@ import { z } from 'zod'
 const serviceNameSchema = z.enum(['harbour', 'gatehouse', 'wallet'])
 const nullableDateSchema = z.coerce.date().nullable().optional()
 const metadataSchema = z.record(z.string(), z.unknown()).nullable().optional()
+const gracePeriodSecondsSchema = z.coerce.number().int().min(0).max(3600).optional()
 
 export const authzCheckSchema = z.object({
   tenantId: z.string().uuid(),
@@ -23,6 +24,7 @@ export const createServiceApiKeySchema = z.object({
 export const rotateServiceApiKeySchema = z.object({
   expiresAt: nullableDateSchema,
   metadata: metadataSchema,
+  gracePeriodSeconds: gracePeriodSecondsSchema,
 })
 
 export const createTenantEntitlementSchema = z.object({

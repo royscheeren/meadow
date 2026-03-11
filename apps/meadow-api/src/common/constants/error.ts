@@ -32,6 +32,9 @@ export const SERVICE_API_KEY_EXPIRED_ERROR = 'Service API key has expired'
 export const SERVICE_API_KEY_REVOKED_ERROR = 'Service API key is revoked'
 export const SERVICE_FORBIDDEN_ERROR = 'Service is not allowed to perform this action'
 
+// CSRF errors
+export const INVALID_ORIGIN_ERROR = 'Origin is not allowed'
+
 // Generic
 export const NO_DATA_RETURNED = 'No data returned'
 export const INTERNAL_SERVER_ERROR = 'Internal server error'

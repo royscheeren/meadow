@@ -2,6 +2,7 @@ import { zValidator } from '@hono/zod-validator'
 import { Hono } from 'hono'
 
 import { Env } from '../common/api/context'
+import { csrfMiddleware } from '../common/api/middleware/csrf.middleware'
 import { databaseMiddleware } from '../common/api/middleware/database.middleware'
 import { loggerContextMiddleware } from '../common/api/middleware/logger.middleware'
 import { pinoHttpMiddleware } from '../common/api/middleware/http.middleware'
@@ -20,6 +21,7 @@ const endUser = new Hono<Env>()
 endUser.use('*', pinoHttpMiddleware())
 endUser.use('*', loggerContextMiddleware)
 endUser.use('*', databaseMiddleware(db, queries))
+endUser.use('*', csrfMiddleware)
 endUser.use('*', sessionMiddleware)
 endUser.use('*', rlsMiddleware)
 

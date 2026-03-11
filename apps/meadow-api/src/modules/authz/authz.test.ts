@@ -1,6 +1,14 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { checkAuthorization, createServiceApiKey, createTenantEntitlement, deleteTenantEntitlement, revokeServiceApiKey, rotateServiceApiKey, updateTenantEntitlement } from './authz'
+import {
+  checkAuthorization,
+  createServiceApiKey,
+  createTenantEntitlement,
+  deleteTenantEntitlement,
+  revokeServiceApiKey,
+  rotateServiceApiKey,
+  updateTenantEntitlement,
+} from './authz'
 import type { DatabaseQueries } from '../../common/database/queries/queries.types'
 
 const createLogger = () => ({
@@ -280,6 +288,9 @@ describe('authz management helpers', () => {
   })
 
   it('rotates a service key by marking the old one rotating and creating a new active key', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-03-11T15:00:00.000Z'))
+
     const queries = createQueries()
     queries.getServiceApiKeyById.mockReturnValue(() => Promise.resolve({
       id: 'old-key',
@@ -320,6 +331,74 @@ describe('authz management helpers', () => {
     expect(result?.apiKey).toContain('msk_production_harbour_')
     expect(queries.updateServiceApiKeyById).toHaveBeenCalled()
     expect(queries.insertServiceApiKey).toHaveBeenCalled()
+    const updateCall = queries.updateServiceApiKeyById.mock.results[0]?.value as ReturnType<typeof vi.fn>
+    expect(updateCall).toHaveBeenCalledWith(
+      'old-key',
+      expect.objectContaining({
+        status: 'rotating',
+        metadata: expect.objectContaining({
+          note: 'current',
+          rotationGraceExpiresAt: '2026-03-11T15:05:00.000Z',
+        }),
+      }),
+    )
+
+    vi.useRealTimers()
+  })
+
+  it('allows overriding the rotating key grace period during rotation', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-03-11T15:00:00.000Z'))
+
+    const queries = createQueries()
+    queries.getServiceApiKeyById.mockReturnValue(() => Promise.resolve({
+      id: 'old-key',
+      serviceName: 'wallet',
+      environment: 'development',
+      keyPrefix: 'old',
+      secretHash: 'hidden',
+      status: 'active',
+      expiresAt: null,
+      lastUsedAt: null,
+      createdAt: new Date(),
+      rotatedAt: null,
+      metadata: null,
+    }))
+    queries.updateServiceApiKeyById.mockImplementation(() => vi.fn().mockResolvedValue({
+      id: 'old-key',
+      status: 'rotating',
+    }))
+    queries.insertServiceApiKey.mockReturnValue(() => Promise.resolve({
+      id: 'new-key',
+      serviceName: 'wallet',
+      environment: 'development',
+      keyPrefix: 'new',
+      secretHash: 'hidden',
+      status: 'active',
+      expiresAt: null,
+      lastUsedAt: null,
+      createdAt: new Date(),
+      rotatedAt: null,
+      metadata: null,
+    }))
+
+    await rotateServiceApiKey(buildCtx(queries as unknown as Partial<DatabaseQueries>))('old-key', {
+      expiresAt: null,
+      metadata: null,
+      gracePeriodSeconds: 120,
+    })
+
+    const updateCall = queries.updateServiceApiKeyById.mock.results[0]?.value as ReturnType<typeof vi.fn>
+    expect(updateCall).toHaveBeenCalledWith(
+      'old-key',
+      expect.objectContaining({
+        metadata: expect.objectContaining({
+          rotationGraceExpiresAt: '2026-03-11T15:02:00.000Z',
+        }),
+      }),
+    )
+
+    vi.useRealTimers()
   })
 
   it('refuses to rotate a revoked service key', async () => {

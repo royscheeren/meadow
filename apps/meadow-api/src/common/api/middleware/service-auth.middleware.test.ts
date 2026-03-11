@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { hashServiceApiKeySecret } from '../../crypto/serviceApiKey'
 import type { Env } from '../context'
@@ -15,6 +15,8 @@ const buildApp = ({
     secretHash: string
     status: 'active' | 'rotating' | 'revoked'
     expiresAt: Date | null
+    rotatedAt?: Date | null
+    metadata?: Record<string, unknown> | null
   } | null
   updateResult?: unknown
 }) => {
@@ -48,6 +50,10 @@ const buildApp = ({
 }
 
 describe('serviceAuthMiddleware', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('rejects requests without a bearer token', async () => {
     const { app } = buildApp({ serviceApiKey: null })
 
@@ -130,5 +136,64 @@ describe('serviceAuthMiddleware', () => {
       serviceKeyId: 'key-1',
     })
     expect(updateServiceApiKeyById).toHaveBeenCalled()
+  })
+
+  it('continues to accept rotating service keys during overlap', async () => {
+    const secretHash = hashServiceApiKeySecret('secret')
+    const { app, updateServiceApiKeyById } = buildApp({
+      serviceApiKey: {
+        id: 'key-1',
+        serviceName: 'wallet',
+        secretHash,
+        status: 'rotating',
+        expiresAt: null,
+        rotatedAt: new Date('2026-03-11T15:00:00.000Z'),
+        metadata: { rotationGraceExpiresAt: '2026-03-11T15:05:00.000Z' },
+      },
+    })
+
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-03-11T15:02:00.000Z'))
+
+    const res = await app.request('/', {
+      headers: { authorization: 'Bearer msk_development_wallet_1234abcd.secret' },
+    })
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({
+      serviceName: 'wallet',
+      serviceKeyId: 'key-1',
+    })
+    expect(updateServiceApiKeyById).toHaveBeenCalled()
+  })
+
+  it('revokes rotating service keys after the grace window elapses', async () => {
+    const secretHash = hashServiceApiKeySecret('secret')
+    const { app, updateServiceApiKeyById } = buildApp({
+      serviceApiKey: {
+        id: 'key-1',
+        serviceName: 'wallet',
+        secretHash,
+        status: 'rotating',
+        expiresAt: null,
+        rotatedAt: new Date('2026-03-11T15:00:00.000Z'),
+        metadata: { rotationGraceExpiresAt: '2026-03-11T15:05:00.000Z' },
+      },
+    })
+
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-03-11T15:06:00.000Z'))
+
+    const res = await app.request('/', {
+      headers: { authorization: 'Bearer msk_development_wallet_1234abcd.secret' },
+    })
+
+    expect(res.status).toBe(401)
+    expect(await res.json()).toEqual({ error: 'Service API key is revoked' })
+    const updateCall = updateServiceApiKeyById.mock.results[0]?.value as ReturnType<typeof vi.fn>
+    expect(updateCall).toHaveBeenCalledWith(
+      'key-1',
+      expect.objectContaining({ status: 'revoked' }),
+    )
   })
 })

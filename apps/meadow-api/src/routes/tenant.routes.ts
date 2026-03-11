@@ -2,6 +2,7 @@ import { zValidator } from '@hono/zod-validator'
 import { Hono } from 'hono'
 
 import { Env } from '../common/api/context'
+import { csrfMiddleware } from '../common/api/middleware/csrf.middleware'
 import { databaseMiddleware } from '../common/api/middleware/database.middleware'
 import { pinoHttpMiddleware } from '../common/api/middleware/http.middleware'
 import { loggerContextMiddleware } from '../common/api/middleware/logger.middleware'
@@ -19,6 +20,7 @@ const tenant = new Hono<Env>()
 tenant.use('*', pinoHttpMiddleware())
 tenant.use('*', loggerContextMiddleware)
 tenant.use('*', databaseMiddleware(db, queries))
+tenant.use('*', csrfMiddleware)
 tenant.use('*', sessionMiddleware)
 
 tenant.get('/:id', async (c) => {
