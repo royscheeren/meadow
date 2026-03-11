@@ -20,6 +20,7 @@ type AppModule = typeof import('../app')
 
 const randomId = () => randomUUID()
 const futureDate = () => new Date(Date.now() + 60 * 60 * 1000)
+const browserOrigin = 'http://localhost:3000'
 
 let app: AppModule['app']
 const db = createDatabaseConnection(process.env.DATABASE_URL!)
@@ -134,6 +135,7 @@ describe('RLS e2e', () => {
       method: 'PATCH',
       headers: {
         cookie: `meadow_session=${fixture.sessionId}`,
+        origin: browserOrigin,
         'content-type': 'application/json',
       },
       body: JSON.stringify({ status: 'blocked' }),

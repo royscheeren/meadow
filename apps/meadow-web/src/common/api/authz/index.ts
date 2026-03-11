@@ -32,7 +32,10 @@ export const createServiceApiKey = (input: {
   metadata?: Record<string, unknown> | null
 }) => post<ServiceApiKeyPayload>('/admin/service-keys', { body: input })
 
-export const rotateServiceApiKey = (id: string, input?: { expiresAt?: string | null; metadata?: Record<string, unknown> | null }) =>
+export const rotateServiceApiKey = (
+  id: string,
+  input?: { expiresAt?: string | null; metadata?: Record<string, unknown> | null; gracePeriodSeconds?: number },
+) =>
   post<ServiceApiKeyPayload>(`/admin/service-keys/${id}/rotate`, { body: input ?? {} })
 
 export const revokeServiceApiKey = (id: string) =>

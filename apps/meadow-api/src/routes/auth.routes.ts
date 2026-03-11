@@ -4,6 +4,7 @@ import { deleteCookie, setCookie } from 'hono/cookie'
 import { Hono } from 'hono'
 
 import { Env } from '../common/api/context'
+import { csrfMiddleware } from '../common/api/middleware/csrf.middleware'
 import { databaseMiddleware } from '../common/api/middleware/database.middleware'
 import { loggerContextMiddleware } from '../common/api/middleware/logger.middleware'
 import { pinoHttpMiddleware } from '../common/api/middleware/http.middleware'
@@ -81,7 +82,7 @@ auth.get('/me', sessionMiddleware, async c => {
   return c.json({ message: SUCCESS, data: tenant })
 })
 
-auth.post('/logout', sessionMiddleware, async c => {
+auth.post('/logout', csrfMiddleware, sessionMiddleware, async c => {
   const { db: dbCtx, logger } = c.var
   const tenantId = c.get('tenantId')
   if (!tenantId) return c.json({ message: ERROR }, 401)

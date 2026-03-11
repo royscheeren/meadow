@@ -1,4 +1,4 @@
-export type TenantStatus = 'pending' | 'approved' | 'rejected'
+export type TenantStatus = 'pending' | 'approved' | 'rejected' | 'suspended' | 'archived'
 export type TenantType = 'admin' | 'tenant'
 export type EndUserStatus = 'active' | 'blocked'
 export type ServiceName = 'harbour' | 'gatehouse' | 'wallet'

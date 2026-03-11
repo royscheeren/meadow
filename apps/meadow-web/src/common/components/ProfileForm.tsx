@@ -1,12 +1,12 @@
-import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import type { ProfileFieldConfig, Tenant } from '@meadow/shared-types'
+import { buildProfileFormSchema, tenantProfileFields } from '@meadow/shared-types'
+import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import type { Tenant, ProfileFieldConfig } from '@meadow/shared-types'
-import { tenantProfileFields, buildProfileFormSchema } from '@meadow/shared-types'
 
 import { Button } from './ui/Button'
-import { Input, Textarea } from './ui/Input'
 import { FieldGroup } from './ui/FieldGroup'
+import { Input, Textarea } from './ui/Input'
 
 const formSchema = buildProfileFormSchema(tenantProfileFields)
 type FormValues = z.infer<typeof formSchema>
@@ -15,6 +15,7 @@ type ProfileFormProps = {
   tenant: Tenant
   onSubmit: (data: { metadata?: Record<string, unknown>; [key: string]: unknown }) => void
   isPending?: boolean
+  disabled?: boolean
 }
 
 const sortedFields = [...tenantProfileFields].sort((a, b) => a.order - b.order)
@@ -23,7 +24,7 @@ function getDefaultValues(tenant: Tenant, fields: ProfileFieldConfig[]): FormVal
   const values: Record<string, string> = {}
   for (const field of fields) {
     if (field.storage === 'column') {
-      values[field.key] = (tenant as Record<string, unknown>)[field.key] as string ?? ''
+      values[field.key] = ((tenant as Record<string, unknown>)[field.key] as string) ?? ''
     } else {
       values[field.key] = ((tenant.metadata as Record<string, unknown>)?.[field.key] as string) ?? ''
     }
@@ -54,8 +55,12 @@ function splitFormValues(
   return result
 }
 
-export function ProfileForm({ tenant, onSubmit, isPending }: ProfileFormProps) {
-  const { register, handleSubmit, formState: { errors } } = useForm<FormValues>({
+export function ProfileForm({ tenant, onSubmit, isPending, disabled }: ProfileFormProps) {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: getDefaultValues(tenant, tenantProfileFields),
   })
@@ -65,13 +70,10 @@ export function ProfileForm({ tenant, onSubmit, isPending }: ProfileFormProps) {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit(submit)}
-      className="space-y-4"
-    >
+    <form onSubmit={handleSubmit(submit)} className="space-y-4">
       <h2 className="font-medium text-foreground">Update Profile</h2>
 
-      {sortedFields.map(field => (
+      {sortedFields.map((field) => (
         <FieldGroup
           key={field.key}
           label={field.label}
@@ -83,18 +85,20 @@ export function ProfileForm({ tenant, onSubmit, isPending }: ProfileFormProps) {
               {...register(field.key as keyof FormValues & string)}
               placeholder={field.placeholder}
               rows={3}
+              disabled={disabled}
             />
           ) : (
             <Input
               type={field.type === 'email' ? 'email' : field.type === 'url' ? 'url' : 'text'}
               {...register(field.key as keyof FormValues & string)}
               placeholder={field.placeholder}
+              disabled={disabled}
             />
           )}
         </FieldGroup>
       ))}
 
-      <Button type="submit" disabled={isPending}>
+      <Button type="submit" disabled={isPending || disabled}>
         {isPending ? 'Saving\u2026' : 'Save'}
       </Button>
     </form>

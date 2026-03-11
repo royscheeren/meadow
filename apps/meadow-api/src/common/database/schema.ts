@@ -19,7 +19,7 @@ export const meadowRlsRole = pgRole('meadow_rls')
 const tenantScopedUsing = (tenantId: { getSQL: () => unknown }) => sql`${tenantId} = ${currentTenantId}`
 const tenantScopedWithCheck = (tenantId: { getSQL: () => unknown }) => sql`${tenantId} = ${currentTenantId}`
 
-export const tenantStatusEnum = pgEnum('tenant_status', ['pending', 'approved', 'rejected'])
+export const tenantStatusEnum = pgEnum('tenant_status', ['pending', 'approved', 'rejected', 'suspended', 'archived'])
 export const tenantTypeEnum = pgEnum('tenant_type', ['admin', 'tenant'])
 export const endUserStatusEnum = pgEnum('end_user_status', ['active', 'blocked'])
 export const signinRequestStatusEnum = pgEnum('signin_request_status', ['pending', 'completed', 'expired'])

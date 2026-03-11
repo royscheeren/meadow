@@ -1,8 +1,8 @@
+import { fetchApplications } from '../api/applications/index'
 import { fetchCurrentTenant } from '../api/auth/index'
 import { fetchServiceApiKeys, fetchTenantEntitlements } from '../api/authz/index'
-import { fetchApplications } from '../api/applications/index'
-import { fetchTenants, fetchEndUsers } from '../api/users/index'
 import { fetchEnvironmentsByApplicationId } from '../api/environments/index'
+import { fetchAdminTenantById, fetchEndUsers, fetchTenants } from '../api/users/index'
 
 export const queryCurrentTenant = () => ({
   queryKey: ['currentTenant'] as const,
@@ -13,6 +13,12 @@ export const queryCurrentTenant = () => ({
 export const queryTenants = () => ({
   queryKey: ['tenants'] as const,
   queryFn: fetchTenants,
+})
+
+export const queryAdminTenant = (tenantId: string) => ({
+  queryKey: ['adminTenant', tenantId] as const,
+  queryFn: () => fetchAdminTenantById(tenantId),
+  enabled: !!tenantId,
 })
 
 export const queryApplications = () => ({

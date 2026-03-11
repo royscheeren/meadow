@@ -7,6 +7,8 @@ const variants = {
   approved: 'bg-primary/20 text-primary',
   active: 'bg-primary/20 text-primary',
   rejected: 'bg-destructive/20 text-red-400',
+  suspended: 'bg-yellow-500/20 text-yellow-300',
+  archived: 'bg-muted text-muted-foreground',
   blocked: 'bg-destructive/20 text-red-400',
   rotating: 'bg-yellow-500/20 text-yellow-300',
   revoked: 'bg-destructive/20 text-red-400',
@@ -25,9 +27,5 @@ type BadgeProps = {
 }
 
 export function Badge({ variant, children, className }: BadgeProps) {
-  return (
-    <span className={cn(base, variants[variant], className)}>
-      {children}
-    </span>
-  )
+  return <span className={cn(base, variants[variant], className)}>{children}</span>
 }

@@ -19,9 +19,30 @@ type ServiceContext = {
   logger: PinoLogger
 }
 
+export const DEFAULT_ROTATING_KEY_GRACE_PERIOD_SECONDS = 300
+
 const POSITIVE_CACHE_TTL_SECONDS = 60
 const NEGATIVE_CACHE_TTL_SECONDS = 15
 const STALE_CACHE_TTL_SECONDS = 300
+
+type ServiceApiKeyMetadata = Record<string, unknown> | null
+
+const getRotationGraceExpiresAt = (metadata: ServiceApiKeyMetadata): Date | null => {
+  const raw = metadata && typeof metadata === 'object' ? metadata.rotationGraceExpiresAt : null
+  if (typeof raw !== 'string') return null
+
+  const parsed = new Date(raw)
+  return Number.isNaN(parsed.getTime()) ? null : parsed
+}
+
+const buildRotatingMetadata = (
+  metadata: ServiceApiKeyMetadata,
+  gracePeriodSeconds: number,
+  now: Date,
+): Record<string, unknown> => ({
+  ...(metadata ?? {}),
+  rotationGraceExpiresAt: new Date(now.getTime() + gracePeriodSeconds * 1000).toISOString(),
+})
 
 const sanitizeServiceApiKey = ({ secretHash: _secretHash, ...serviceApiKey }: ServiceApiKeyRow) => serviceApiKey
 
@@ -126,10 +147,13 @@ export const rotateServiceApiKey =
     }
 
     const nextKeyValue = createServiceApiKeyValue(existing.serviceName, existing.environment)
+    const now = new Date()
+    const gracePeriodSeconds = input.gracePeriodSeconds ?? DEFAULT_ROTATING_KEY_GRACE_PERIOD_SECONDS
 
     await queries.updateServiceApiKeyById(db)(id, {
       status: 'rotating',
-      rotatedAt: new Date(),
+      rotatedAt: now,
+      metadata: buildRotatingMetadata(existing.metadata as ServiceApiKeyMetadata, gracePeriodSeconds, now),
     })
 
     const serviceApiKey = await queries.insertServiceApiKey(db)({

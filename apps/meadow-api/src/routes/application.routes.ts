@@ -2,6 +2,7 @@ import { zValidator } from '@hono/zod-validator'
 import { Hono } from 'hono'
 
 import { Env } from '../common/api/context'
+import { csrfMiddleware } from '../common/api/middleware/csrf.middleware'
 import { databaseMiddleware } from '../common/api/middleware/database.middleware'
 import { pinoHttpMiddleware } from '../common/api/middleware/http.middleware'
 import { hydraMiddleware } from '../common/api/middleware/hydra.middleware'
@@ -34,6 +35,7 @@ application.use('*', pinoHttpMiddleware())
 application.use('*', loggerContextMiddleware)
 application.use('*', databaseMiddleware(db, queries))
 application.use('*', hydraMiddleware)
+application.use('*', csrfMiddleware)
 application.use('*', sessionMiddleware)
 application.use('*', rlsMiddleware)
 
